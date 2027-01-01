@@ -67,7 +67,7 @@ def informations_page():
 
 @app.route("/arthus63.png")
 def avatar_turtux():
-    return send_file("arthus63.png")
+    return send_file("/image/arthus63.png")
 
 @app.route("/api/skin/<profil>")
 def get_skin(profil):
