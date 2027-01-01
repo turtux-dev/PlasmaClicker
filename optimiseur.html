@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>PlasmaCube — Optimiseur</title>
+  <style>
+    :root {
+      --bg-main: #0c0b14;
+      --bg-sidebar: #110f1d;
+      --bg-card: #161426;
+      --bg-input: #0c0b14;
+      --border: #282442;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --highlight: #a855f7;
+      --cyan: #38bdf8;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .login-overlay { position: fixed; inset: 0; background: rgba(9, 8, 16, 0.92); display: flex; align-items: center; justify-content: center; z-index: 200; }
+    .login-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; width: 100%; max-width: 390px; text-align: center; }
+    .login-card h2 { font-size: 20px; margin-bottom: 6px; color: #fff; }
+    .login-card p { color: var(--text-muted); font-size: 13px; margin-bottom: 18px; }
+    .login-input { width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 11px 14px; border-radius: 8px; font-size: 14px; margin-bottom: 12px; outline: none; }
+    .login-input:focus { border-color: var(--accent); }
+    .user-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+    .user-pill { background: #1e1b33; border: 1px solid var(--border); color: #e2e8f0; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; }
+    .user-pill:hover { border-color: var(--highlight); color: #fff; }
+
+    .left-nav { width: 245px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; padding: 20px 14px; position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; }
+    .brand-box { display: flex; align-items: center; gap: 10px; padding: 0 6px 16px 6px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .brand-logo { width: 32px; height: 32px; border-radius: 8px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; color: #fff; }
+    .brand-title { font-weight: 700; font-size: 16px; color: #fff; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+
+    .profile-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 18px; }
+    .user-badge { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: #fff; }
+    .save-status { font-size: 11px; color: #94a3b8; display: block; margin-top: 4px; }
+
+    .nav-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #64748b; font-weight: 700; margin: 14px 8px 6px 8px; }
+    .nav-item { display: block; width: 100%; background: transparent; border: 1px solid transparent; color: var(--text-muted); padding: 9px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; text-decoration: none; margin-bottom: 3px; }
+    .nav-item:hover { background: #1c1930; color: #fff; }
+    .nav-item.active { background: #211d38; border-color: #362f5c; color: #fff; }
+    .nav-item.danger { color: #f87171; }
+    .nav-item.danger:hover { background: rgba(220, 38, 38, 0.15); }
+
+    .admin-footer-btn { display: block; text-align: center; width: 100%; background: #1c1930; border: 1px solid var(--border); color: #cbd5e1; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .admin-footer-btn:hover { border-color: var(--accent); color: #fff; }
+    .mobile-toggle { display: none; background: #1c1930; border: 1px solid var(--border); color: #fff; padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .main-wrapper { margin-left: 245px; flex: 1; padding: 26px 30px; max-width: 1420px; }
+    @media (max-width: 1050px) {
+      body { flex-direction: column; }
+      .left-nav { position: sticky; top: 0; width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px 18px; border-right: none; border-bottom: 1px solid var(--border); gap: 10px; }
+      .left-nav > div:first-child { display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 10px; }
+      .brand-box { border-bottom: none; padding: 0; margin: 0; }
+      .profile-card { margin: 0; padding: 6px 10px; display: flex; align-items: center; gap: 10px; }
+      .save-status { margin-top: 0; }
+      .mobile-toggle { display: inline-block; }
+      .nav-collapsible { display: none; width: 100%; padding-top: 10px; border-top: 1px solid var(--border); margin-top: 6px; }
+      .nav-collapsible.open { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .nav-label { display: none; }
+      .nav-item { width: auto; margin: 0; padding: 7px 12px; }
+      .left-nav > div:last-child { display: none; }
+      .left-nav.open > div:last-child { display: block; width: 100%; margin-top: 6px; }
+      .main-wrapper { margin-left: 0; padding: 18px; }
+      .sidebar-right { position: static; }
+    }
+
+    .page-header { margin-bottom: 22px; }
+    .page-header h1 { font-size: 24px; font-weight: 700; color: #fff; }
+    .page-header h1 span { color: var(--highlight); }
+    .page-header p { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+    .content-grid { display: grid; grid-template-columns: 1fr 355px; gap: 22px; align-items: start; }
+    @media (max-width: 1150px) { .content-grid { grid-template-columns: 1fr; } }
+    .section-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+    .buildings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .b-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .b-card:hover { border-color: #4c437a; }
+    .b-card.is-best { border: 2px solid var(--highlight); background: #1d1933; }
+    .b-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .b-icon { font-size: 20px; background: #1e1b33; border: 1px solid var(--border); width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 8px; flex-shrink: 0; }
+    .b-name { font-weight: 600; font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .b-price { font-size: 12px; color: #facc15; font-weight: 600; }
+    .b-sub { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 10px; background: var(--bg-input); padding: 5px 8px; border-radius: 6px; }
+    .b-sub span.evo-tag { color: var(--cyan); font-weight: 600; }
+    .b-controls { display: flex; align-items: center; justify-content: space-between; }
+    .b-controls span { font-size: 12px; color: var(--text-muted); }
+    .b-input-group { display: flex; align-items: center; background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .b-input-group input::-webkit-outer-spin-button,
+    .b-input-group input::-webkit-inner-spin-button,
+    .stat-input::-webkit-outer-spin-button,
+    .stat-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .b-input-group input[type="number"],
+    .stat-input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+    .b-input-group input { width: 44px; background: transparent; border: none; color: #fff; text-align: center; font-weight: 600; font-size: 14px; padding: 6px 0; outline: none; }
+    .b-btn { background: #1e1b33; border: none; color: #fff; width: 30px; height: 30px; cursor: pointer; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+    .b-btn:hover { background: var(--accent); }
+
+    .btn-plasma { background: var(--accent); border: none; color: #fff; padding: 9px 16px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .btn-plasma:hover { background: var(--accent-hover); }
+    .sidebar-right { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 20px; }
+    .rec-box { background: #241b42; border: 1px solid var(--highlight); border-radius: 12px; padding: 18px; color: #fff; position: relative; }
+    .rec-badge { position: absolute; top: -10px; right: 14px; background: var(--highlight); color: #fff; font-weight: 700; font-size: 11px; padding: 3px 9px; border-radius: 5px; }
+    .rec-header { font-size: 14px; font-weight: 700; margin-bottom: 12px; color: #e9d5ff; }
+    .rec-item { background: rgba(12, 11, 20, 0.5); border-radius: 8px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .rec-item-left { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+    .rec-gain { font-size: 12px; background: rgba(255,255,255,0.12); padding: 2px 7px; border-radius: 5px; }
+    .rec-details { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 14px; }
+    .rec-details div span { display: block; color: #cbd5e1; font-size: 11px; margin-bottom: 2px; }
+    .rec-details div strong { font-size: 14px; }
+    .btn-simuler { width: 100%; background: var(--accent); border: none; color: #fff; font-weight: 700; padding: 10px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+    .btn-simuler:hover { background: var(--accent-hover); }
+
+    .stats-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .stats-box h3 { font-size: 14px; color: #fff; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #201d36; font-size: 13px; color: #cbd5e1; }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-row strong { color: #fff; font-size: 14px; }
+    .stat-input { background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 5px 9px; border-radius: 6px; width: 120px; text-align: right; font-weight: 600; font-size: 13px; outline: none; }
+    .stat-input:focus { border-color: var(--accent); }
+    .card-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 22px; }
+
+    .next10-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .next10-total { font-size: 12px; color: #facc15; background: rgba(250, 204, 21, 0.08); padding: 4px 9px; border-radius: 5px; border: 1px solid rgba(250, 204, 21, 0.25); }
+    .next10-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; margin-top: 14px; }
+    .next10-item { background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; }
+    .next10-item > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .next10-item > div span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .next10-item strong { white-space: nowrap; flex-shrink: 0; }
+    .next10-step { background: var(--accent); color: #fff; font-weight: 700; font-size: 11px; padding: 2px 7px; border-radius: 4px; flex-shrink: 0; }
+
+    .succes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; margin-top: 14px; }
+    .s-tile { background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 11px 8px; text-align: center; cursor: pointer; user-select: none; display: flex; flex-direction: column; justify-content: center; min-height: 62px; }
+    .s-tile:hover { border-color: #4c437a; }
+    .s-tile.unlocked { border-color: var(--cyan); background: rgba(56, 189, 248, 0.12); }
+    .s-tile .s-pct { font-size: 12px; font-weight: 700; color: #64748b; }
+    .s-tile.unlocked .s-pct { color: var(--cyan); }
+    .s-tile .s-lbl { font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.25; }
+    .s-tile.unlocked .s-lbl { color: #fff; }
+  </style>
+</head>
+<body>
+  <div id="login-overlay" class="login-overlay">
+    <div class="login-card">
+      <h2>PlasmaCube Clicker</h2>
+      <p>Entre ton pseudo Minecraft pour charger ta partie.</p>
+      <input type="text" id="username-input" class="login-input" placeholder="Pseudo Minecraft" onkeydown="if(event.key==='Enter') connecter()">
+      <button class="btn-plasma" style="width:100%; padding:11px; font-size:14px;" onclick="connecter()">Continuer</button>
+      <div id="existing-users" class="user-pills"></div>
+    </div>
+  </div>
+
+  <aside class="left-nav" id="left-nav">
+    <div>
+      <div class="brand-box">
+        <div class="brand-logo">PC</div>
+        <div>
+          <div class="brand-title">PlasmaCube</div>
+          <div class="brand-sub">Outils Clicker</div>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="profile-card">
+          <div class="user-badge" id="current-user-badge">Non connecté</div>
+          <span class="save-status" id="db-status">● Sauvegardé</span>
+        </div>
+        <button class="mobile-toggle" onclick="toggleMenu()">☰ Menu</button>
+      </div>
+
+      <div class="nav-collapsible" id="nav-collapsible">
+        <div class="nav-label">Navigation</div>
+        <a href="/" class="nav-item active">Optimiseur</a>
+        <a href="/informations" class="nav-item">Informations</a>
+
+        <div class="nav-label">Compte</div>
+        <button class="nav-item" onclick="ouvrirLogin()">Changer de pseudo</button>
+        <button class="nav-item danger" onclick="reinitialiser()">Réinitialiser la partie</button>
+      </div>
+    </div>
+
+    <div>
+      <a href="/admin" class="admin-footer-btn">Administration</a>
+    </div>
+  </aside>
+
+  <main class="main-wrapper">
+    <div class="page-header">
+      <h1>Optimiseur <span>PlasmaCube</span></h1>
+      <p>Calcule l'ordre d'achat le plus rentable selon tes niveaux, prestiges et succès.</p>
+    </div>
+
+    <div class="content-grid">
+      <div>
+        <div class="section-title"><span>Équipiers</span></div>
+        <div id="buildings-grid" class="buildings-grid"></div>
+
+        <div class="card-panel">
+          <div class="next10-header">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <strong style="font-size:15px; color:#fff;">10 prochains achats</strong>
+              <span class="next10-total" id="next10-total-cost">Total : 0</span>
+            </div>
+            <button class="btn-plasma" onclick="simuler10Achats()">Simuler les 10 achats</button>
+          </div>
+          <div id="next10-list" class="next10-list"></div>
+        </div>
+
+        <div class="card-panel">
+          <div class="section-title" style="margin-bottom:4px;">
+            <span id="tab-succes-count">Succès (0 / 17)</span>
+            <span style="font-size:12px; color:var(--cyan);">+1 % par succès</span>
+          </div>
+          <p style="font-size:12px; color:var(--text-muted);">Les succès de niveaux et de prestige s'activent automatiquement.</p>
+          <div id="succes-grid" class="succes-grid"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-right">
+        <div class="rec-box">
+          <div class="rec-badge" id="rec-level">Niv. 1</div>
+          <div class="rec-header">Achat recommandé</div>
+          <div class="rec-item">
+            <div class="rec-item-left">
+              <span id="rec-icon" style="font-size:20px;">🐛</span>
+              <span id="rec-name">Nid de Chenipan</span>
+            </div>
+            <span class="rec-gain" id="rec-gain">+0,1 /s</span>
+          </div>
+          <div class="rec-details">
+            <div>
+              <span>Prix</span>
+              <strong id="rec-cost">15</strong>
+            </div>
+            <div style="text-align:right;">
+              <span>Disponible</span>
+              <strong id="rec-time">Maintenant</strong>
+            </div>
+          </div>
+          <button class="btn-simuler" onclick="simulerAchat()">Simuler l'achat (+1)</button>
+        </div>
+
+        <div class="stats-box">
+          <h3>Statistiques</h3>
+          <div class="stat-row">
+            <span>Coins actuels</span>
+            <input type="number" id="argent-input" class="stat-input" value="0" min="0" step="any" oninput="majArgent(this.value)">
+          </div>
+          <div class="stat-row">
+            <span>Prestige (+25 %)</span>
+            <div class="b-input-group">
+              <button class="b-btn" onclick="majRenaissance(etat.renaissance - 1)">-</button>
+              <input type="number" id="renaissance-input" value="0" min="0" onchange="majRenaissance(this.value)">
+              <button class="b-btn" onclick="majRenaissance(etat.renaissance + 1)">+</button>
+            </div>
+          </div>
+          <div class="stat-row">
+            <span>Bonus Expéditions (%)</span>
+            <input type="number" id="expedition-input" class="stat-input" value="0" min="0" step="any" oninput="majExpedition(this.value)">
+          </div>
+          <div class="stat-row">
+            <span>Revenu par seconde</span>
+            <strong id="stat-cps" style="color:#facc15; font-size:16px;">0 /s</strong>
+          </div>
+          <div class="stat-row">
+            <span>Multiplicateur</span>
+            <strong id="stat-multi" style="color:var(--cyan);">×1,00 (+0 %)</strong>
+          </div>
+          <div class="stat-row">
+            <span>Total équipiers</span>
+            <strong id="stat-total-units">0</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    const BATIMENTS_INITIAUX = [
+      { nom: "Nid de Chenipan", icon: "🐛", basePrix: 15, prod: 0.1, arrondi: 0.1, niveau: 0 },
+      { nom: "Dynamo Pikachu", icon: "⚡", basePrix: 100, prod: 1, arrondi: 0.1, niveau: 0 },
+      { nom: "Serre de Germignon", icon: "🌿", basePrix: 1100, prod: 8, arrondi: 10, niveau: 0 },
+      { nom: "Mine de Racaillou", icon: "🪨", basePrix: 12000, prod: 50, arrondi: 100, niveau: 0 },
+      { nom: "Centrale Magnéton", icon: "🧲", basePrix: 130000, prod: 250, arrondi: 1000, niveau: 0 },
+      { nom: "Banque de Miaouss", icon: "🪙", basePrix: 1400000, prod: 1000, arrondi: 10000, niveau: 0 },
+      { nom: "Chantier Mackogneur", icon: "💪", basePrix: 20000000, prod: 8000, arrondi: 100000, niveau: 0 },
+      { nom: "Labo d'Alakazam", icon: "🔮", basePrix: 330000000, prod: 44000, arrondi: 1000000, niveau: 0 },
+      { nom: "Forge de Dracaufeu", icon: "🔥", basePrix: 5100000000, prod: 260000, arrondi: 10000000, niveau: 0 }
+    ];
+
+    const LISTE_SUCCES = [
+      { nom: "Échauffement", desc: "Clique 100 fois" },
+      { nom: "Doigt musclé", desc: "Clique 1 000 fois" },
+      { nom: "Clic infernal", desc: "Clique 10 000 fois" },
+      { nom: "Petites économies", desc: "Gagne 10 000 points" },
+      { nom: "Millionnaire", desc: "Gagne 1 million de points" },
+      { nom: "Milliardaire", desc: "Gagne 1 milliard de points" },
+      { nom: "Coffre sans fond", desc: "Gagne 1 000 milliards" },
+      { nom: "Ça brille", desc: "Attrape 1 chromatique" },
+      { nom: "Œil de lynx", desc: "Attrape 25 chromatiques" },
+      { nom: "Chasseur shiny", desc: "Attrape 100 chromatiques" },
+      { nom: "Première équipe", desc: "Aie 100 équipiers" },
+      { nom: "Grande famille", desc: "Aie 100 équipiers" },
+      { nom: "Armée Pokémon", desc: "Aie 500 équipiers" },
+      { nom: "Spécialiste", desc: "Équipier niveau 50" },
+      { nom: "Centenaire", desc: "Équipier niveau 100" },
+      { nom: "Nouveau départ", desc: "1er prestige" },
+      { nom: "Éternel renoncement", desc: "5 prestiges" }
+    ];
+
+    let etat = {
+      username: "",
+      argent: 0,
+      renaissance: 0,
+      expedition: 0,
+      succesCoches: new Array(LISTE_SUCCES.length).fill(false),
+      batiments: JSON.parse(JSON.stringify(BATIMENTS_INITIAUX))
+    };
+
+    let meilleurIndexActuel = 0;
+
+    function getSkinUrl(profil) {
+      return "/api/skin/" + encodeURIComponent(profil);
+    }
+
+    function toggleMenu() {
+      document.getElementById("nav-collapsible").classList.toggle("open");
+      document.getElementById("left-nav").classList.toggle("open");
+    }
+
+    function chargerListeComptes() {
+      const container = document.getElementById("existing-users");
+      container.innerHTML = "";
+      const dernierPseudo = localStorage.getItem("dernierPseudoMinecraft");
+      if (!dernierPseudo) return;
+
+      const pill = document.createElement("div");
+      pill.className = "user-pill";
+      const img = document.createElement("img");
+      img.src = getSkinUrl(dernierPseudo);
+      img.style.width = "18px";
+      img.style.height = "18px";
+      img.style.borderRadius = "3px";
+      img.style.marginRight = "6px";
+      const txt = document.createElement("span");
+      txt.textContent = "Reprendre : " + dernierPseudo;
+      pill.appendChild(img);
+      pill.appendChild(txt);
+      pill.onclick = function() {
+        document.getElementById("username-input").value = dernierPseudo;
+        connecter();
+      };
+      container.appendChild(pill);
+    }
+
+    function ouvrirLogin() {
+      chargerListeComptes();
+      document.getElementById("login-overlay").style.display = "flex";
+    }
+
+    async function connecter() {
+      const pseudo = document.getElementById("username-input").value.trim();
+      if (!pseudo) { alert("Entre ton pseudo Minecraft."); return; }
+      try {
+        const res = await fetch("/api/charger/" + encodeURIComponent(pseudo));
+        if (!res.ok) throw new Error("Erreur serveur");
+        const data = await res.json();
+
+        localStorage.setItem("dernierPseudoMinecraft", data.username);
+
+        etat.username = data.username;
+        etat.argent = data.argent || 0;
+        etat.renaissance = data.renaissance || 0;
+        etat.expedition = data.expedition || 0;
+        etat.succesCoches = data.succes || new Array(LISTE_SUCCES.length).fill(false);
+
+        const cols = ["chenipan", "pikachu", "germignon", "racaillou", "magneton", "miaouss", "mackogneur", "alakazam", "dracaufeu"];
+        for (let i = 0; i < cols.length; i++) {
+          etat.batiments[i].niveau = data[cols[i]] || 0;
+        }
+
+        const badge = document.getElementById("current-user-badge");
+        badge.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = getSkinUrl(etat.username);
+        img.style.width = "22px";
+        img.style.height = "22px";
+        img.style.borderRadius = "4px";
+        badge.appendChild(img);
+        badge.appendChild(document.createTextNode(" " + etat.username));
+
+        document.getElementById("argent-input").value = etat.argent;
+        document.getElementById("renaissance-input").value = etat.renaissance;
+        document.getElementById("expedition-input").value = etat.expedition;
+        document.getElementById("login-overlay").style.display = "none";
+        afficher(false);
+      } catch (err) {
+        alert("Serveur inaccessible. Vérifie que app.py est lancé.");
+      }
+    }
+    async function sauvegarderDB() {
+      if (!etat.username) return;
+      const statusEl = document.getElementById("db-status");
+      statusEl.textContent = "● Sauvegarde...";
+      statusEl.style.color = "#facc15";
+      const niveaux = etat.batiments.map(function(b) { return b.niveau; });
+      await fetch("/api/sauvegarder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: etat.username,
+          argent: etat.argent,
+          renaissance: etat.renaissance,
+          expedition: etat.expedition,
+          succes: etat.succesCoches,
+          niveaux: niveaux
+        })
+      });
+      statusEl.textContent = "● Profil sauvegardé";
+      statusEl.style.color = "#4ade80";
+    }
+
+    function formaterNombre(n) {
+      if (n >= 1e12) return (n / 1e12).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + " Bio";
+      if (n >= 1e9) return (n / 1e9).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + " Md";
+      if (n >= 1e6) return (n / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + " M";
+      if (n >= 1e4) return (n / 1e3).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + " k";
+      return n.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+    }
+
+    function getPrixActuel(b) {
+      const brut = b.basePrix * Math.pow(1.15, b.niveau);
+      if (b.arrondi === 0.1) return Math.round(brut * 10) / 10;
+      return Math.round(brut / b.arrondi) * b.arrondi;
+    }
+
+    function getBonusEvolutionPct(niveau) {
+      if (niveau >= 100) return 100;
+      if (niveau >= 50) return 75;
+      if (niveau >= 25) return 50;
+      if (niveau >= 10) return 10;
+      return 0;
+    }
+
+    function verifierSuccesAutomatiques() {
+      let totalUnites = 0, maxNiveau = 0;
+      etat.batiments.forEach(function(b) {
+        totalUnites += b.niveau;
+        if (b.niveau > maxNiveau) maxNiveau = b.niveau;
+      });
+      if (totalUnites >= 100) { etat.succesCoches[10] = true; etat.succesCoches[11] = true; }
+      if (totalUnites >= 500) etat.succesCoches[12] = true;
+      if (maxNiveau >= 50) etat.succesCoches[13] = true;
+      if (maxNiveau >= 100) etat.succesCoches[14] = true;
+      if (etat.renaissance >= 1) etat.succesCoches[15] = true;
+      if (etat.renaissance >= 5) etat.succesCoches[16] = true;
+    }
+
+    function getMultiplicateur() {
+      verifierSuccesAutomatiques();
+      const nbSucces = etat.succesCoches.filter(Boolean).length;
+      const facteurTotal = (1 + etat.renaissance * 0.25) * (1 + nbSucces * 0.01) * (1 + (etat.expedition || 0) / 100);
+      return { pourcent: Math.round((facteurTotal - 1) * 100), facteur: facteurTotal, nbSucces: nbSucces };
+    }
+
+    function calculerHeureAchat(secondes) {
+      if (secondes <= 0) return "Maintenant";
+      if (!isFinite(secondes)) return "Démarrer prod.";
+      const cible = new Date(Date.now() + secondes * 1000);
+      return cible.toLocaleDateString('fr-FR') + " à " + cible.toLocaleTimeString('fr-FR');
+    }
+
+    function calculer10Prochains() {
+      const simBatiments = JSON.parse(JSON.stringify(etat.batiments));
+      let simArgent = etat.argent;
+      const multi = getMultiplicateur();
+      const liste = [];
+
+      for (let etape = 1; etape <= 10; etape++) {
+        let prodBase = 0;
+        simBatiments.forEach(function(b) {
+          prodBase += b.niveau * b.prod * (1 + getBonusEvolutionPct(b.niveau) / 100);
+        });
+        const cps = prodBase * multi.facteur;
+        let bestIdx = 0, bestScore = Infinity;
+
+        simBatiments.forEach(function(b, idx) {
+          const prix = getPrixActuel(b);
+          const prodAvant = b.niveau * b.prod * (1 + getBonusEvolutionPct(b.niveau) / 100);
+          const prodApres = (b.niveau + 1) * b.prod * (1 + getBonusEvolutionPct(b.niveau + 1) / 100);
+          const gain = (prodApres - prodAvant) * multi.facteur;
+          const manquant = Math.max(0, prix - simArgent);
+          const attente = cps > 0 ? manquant / cps : (manquant === 0 ? 0 : prix);
+          const score = attente + (prix / gain);
+          if (score < bestScore) { bestScore = score; bestIdx = idx; }
+        });
+
+        const choisi = simBatiments[bestIdx];
+        const cout = getPrixActuel(choisi);
+        if (simArgent >= cout) simArgent = Math.round((simArgent - cout) * 10) / 10;
+        choisi.niveau++;
+        liste.push({ etape: etape, index: bestIdx, nom: choisi.nom, icon: choisi.icon, nouveauNiveau: choisi.niveau, cout: cout });
+      }
+      return liste;
+    }
+
+    function majArgent(val) { etat.argent = Math.max(0, parseFloat(val) || 0); afficher(true); }
+    function majRenaissance(val) { etat.renaissance = Math.max(0, parseInt(val) || 0); document.getElementById("renaissance-input").value = etat.renaissance; afficher(true); }
+    function majExpedition(val) { etat.expedition = Math.max(0, parseFloat(val) || 0); afficher(true); }
+    function toggleSucces(idx) { etat.succesCoches[idx] = !etat.succesCoches[idx]; afficher(true); }
+    function setNiveau(idx, val) { etat.batiments[idx].niveau = Math.max(0, parseInt(val) || 0); afficher(true); }
+
+    function simulerAchat() {
+      const b = etat.batiments[meilleurIndexActuel];
+      const prix = getPrixActuel(b);
+      if (etat.argent >= prix) {
+        etat.argent = Math.round((etat.argent - prix) * 10) / 10;
+        document.getElementById("argent-input").value = etat.argent;
+      }
+      b.niveau++;
+      afficher(true);
+    }
+
+    function simuler10Achats() {
+      const liste = calculer10Prochains();
+      liste.forEach(function(item) {
+        const b = etat.batiments[item.index];
+        const prix = getPrixActuel(b);
+        if (etat.argent >= prix) etat.argent = Math.round((etat.argent - prix) * 10) / 10;
+        b.niveau++;
+      });
+      document.getElementById("argent-input").value = etat.argent;
+      afficher(true);
+    }
+    function afficher(avecSauvegarde) {
+      const multi = getMultiplicateur();
+      let prodBase = 0, totalUnites = 0;
+
+      etat.batiments.forEach(function(b) {
+        prodBase += b.niveau * b.prod * (1 + getBonusEvolutionPct(b.niveau) / 100);
+        totalUnites += b.niveau;
+      });
+
+      const cps = prodBase * multi.facteur;
+      document.getElementById("stat-cps").textContent = "~" + formaterNombre(cps) + " /s";
+      document.getElementById("stat-multi").textContent = "×" + multi.facteur.toFixed(2) + " (+" + multi.pourcent + " %)";
+      document.getElementById("stat-total-units").textContent = totalUnites;
+      document.getElementById("tab-succes-count").textContent = "Succès (" + multi.nbSucces + " / " + LISTE_SUCCES.length + ")";
+
+      let bestScore = Infinity, bestGain = 0;
+      etat.batiments.forEach(function(b, idx) {
+        const prix = getPrixActuel(b);
+        const prodAvant = b.niveau * b.prod * (1 + getBonusEvolutionPct(b.niveau) / 100);
+        const prodApres = (b.niveau + 1) * b.prod * (1 + getBonusEvolutionPct(b.niveau + 1) / 100);
+        const gain = (prodApres - prodAvant) * multi.facteur;
+        const manquant = Math.max(0, prix - etat.argent);
+        const attente = cps > 0 ? manquant / cps : (manquant === 0 ? 0 : prix);
+        const score = attente + (prix / gain);
+        if (score < bestScore) { bestScore = score; meilleurIndexActuel = idx; bestGain = gain; }
+      });
+
+      const bestB = etat.batiments[meilleurIndexActuel];
+      const bestPrix = getPrixActuel(bestB);
+      const bestManquant = Math.max(0, bestPrix - etat.argent);
+      const bestAttente = cps > 0 ? bestManquant / cps : (bestManquant === 0 ? 0 : Infinity);
+
+      document.getElementById("rec-level").textContent = "Niv. " + (bestB.niveau + 1);
+      document.getElementById("rec-icon").textContent = bestB.icon;
+      document.getElementById("rec-name").textContent = bestB.nom;
+      document.getElementById("rec-gain").textContent = "+" + formaterNombre(bestGain) + " /s";
+      document.getElementById("rec-cost").textContent = formaterNombre(bestPrix);
+      document.getElementById("rec-time").textContent = calculerHeureAchat(bestAttente);
+
+      const bGrid = document.getElementById("buildings-grid");
+      bGrid.innerHTML = "";
+
+      etat.batiments.forEach(function(b, idx) {
+        const card = document.createElement("div");
+        card.className = "b-card" + (idx === meilleurIndexActuel ? " is-best" : "");
+
+        const top = document.createElement("div");
+        top.className = "b-top";
+        const icon = document.createElement("div");
+        icon.className = "b-icon";
+        icon.textContent = b.icon;
+        const info = document.createElement("div");
+        info.style.overflow = "hidden";
+        const name = document.createElement("div");
+        name.className = "b-name";
+        name.textContent = b.nom;
+        const price = document.createElement("div");
+        price.className = "b-price";
+        price.textContent = formaterNombre(getPrixActuel(b)) + " coins";
+        info.appendChild(name);
+        info.appendChild(price);
+        top.appendChild(icon);
+        top.appendChild(info);
+
+        const evoPct = getBonusEvolutionPct(b.niveau);
+        const prodLigne = b.niveau * b.prod * (1 + evoPct / 100) * multi.facteur;
+        const sub = document.createElement("div");
+        sub.className = "b-sub";
+        const prodSpan = document.createElement("span");
+        prodSpan.textContent = formaterNombre(prodLigne) + "/s";
+        const evoSpan = document.createElement("span");
+        evoSpan.className = "evo-tag";
+        evoSpan.textContent = "Évo +" + evoPct + "%";
+        sub.appendChild(prodSpan);
+        sub.appendChild(evoSpan);
+
+        const ctrl = document.createElement("div");
+        ctrl.className = "b-controls";
+        const lbl = document.createElement("span");
+        lbl.textContent = "Niveau";
+        const group = document.createElement("div");
+        group.className = "b-input-group";
+        const btnM = document.createElement("button");
+        btnM.className = "b-btn";
+        btnM.textContent = "-";
+        btnM.onclick = function() { setNiveau(idx, b.niveau - 1); };
+        const inp = document.createElement("input");
+        inp.type = "number";
+        inp.value = b.niveau;
+        inp.min = 0;
+        inp.onchange = function() { setNiveau(idx, this.value); };
+        const btnP = document.createElement("button");
+        btnP.className = "b-btn";
+        btnP.textContent = "+";
+        btnP.onclick = function() { setNiveau(idx, b.niveau + 1); };
+        group.appendChild(btnM);
+        group.appendChild(inp);
+        group.appendChild(btnP);
+        ctrl.appendChild(lbl);
+        ctrl.appendChild(group);
+
+        card.appendChild(top);
+        card.appendChild(sub);
+        card.appendChild(ctrl);
+        bGrid.appendChild(card);
+      });
+
+      const n10Container = document.getElementById("next10-list");
+      n10Container.innerHTML = "";
+      const prochains10 = calculer10Prochains();
+      let coutTotal10 = 0;
+
+      prochains10.forEach(function(item) {
+        coutTotal10 += item.cout;
+        const div = document.createElement("div");
+        div.className = "next10-item";
+        const gauche = document.createElement("div");
+        const badge = document.createElement("span");
+        badge.className = "next10-step";
+        badge.textContent = "#" + item.etape;
+        const texte = document.createElement("span");
+        texte.textContent = item.nom + " (Niv. " + item.nouveauNiveau + ")";
+        gauche.appendChild(badge);
+        gauche.appendChild(texte);
+        const droite = document.createElement("strong");
+        droite.style.color = "#facc15";
+        droite.style.fontSize = "12px";
+        droite.textContent = formaterNombre(item.cout);
+        div.appendChild(gauche);
+        div.appendChild(droite);
+        n10Container.appendChild(div);
+      });
+
+      document.getElementById("next10-total-cost").textContent = "Total : " + formaterNombre(coutTotal10) + " coins";
+
+      const sGrid = document.getElementById("succes-grid");
+      sGrid.innerHTML = "";
+      LISTE_SUCCES.forEach(function(s, idx) {
+        const unlocked = etat.succesCoches[idx];
+        const tile = document.createElement("div");
+        tile.className = "s-tile" + (unlocked ? " unlocked" : "");
+        tile.title = s.nom + " : " + s.desc + " (+1 %)";
+        tile.onclick = function() { toggleSucces(idx); };
+        const pct = document.createElement("div");
+        pct.className = "s-pct";
+        pct.textContent = "+1 %";
+        const lbl = document.createElement("div");
+        lbl.className = "s-lbl";
+        lbl.textContent = s.nom;
+        tile.appendChild(pct);
+        tile.appendChild(lbl);
+        sGrid.appendChild(tile);
+      });
+
+      if (avecSauvegarde) sauvegarderDB();
+    }
+
+    function reinitialiser() {
+      if (confirm("Réinitialiser la partie de " + etat.username + " ?")) {
+        etat.argent = 0;
+        etat.renaissance = 0;
+        etat.expedition = 0;
+        etat.succesCoches = new Array(LISTE_SUCCES.length).fill(false);
+        etat.batiments = JSON.parse(JSON.stringify(BATIMENTS_INITIAUX));
+        document.getElementById("argent-input").value = 0;
+        document.getElementById("renaissance-input").value = 0;
+        document.getElementById("expedition-input").value = 0;
+        afficher(true);
+      }
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const inspectUser = urlParams.get("inspect");
+
+    if (inspectUser) {
+      sauvegarderDB = async function() {
+        const statusEl = document.getElementById("db-status");
+        statusEl.textContent = "● Mode Inspection (Admin)";
+        statusEl.style.color = "#38bdf8";
+      };
+      connecter = async function() {
+        const res = await fetch("/api/charger/" + encodeURIComponent(inspectUser) + "?inspect=1");
+        if (!res.ok) return;
+        const data = await res.json();
+        etat.username = data.username;
+        etat.argent = data.argent || 0;
+        etat.renaissance = data.renaissance || 0;
+        etat.expedition = data.expedition || 0;
+        etat.succesCoches = data.succes || new Array(LISTE_SUCCES.length).fill(false);
+        const cols = ["chenipan", "pikachu", "germignon", "racaillou", "magneton", "miaouss", "mackogneur", "alakazam", "dracaufeu"];
+        for (let i = 0; i < cols.length; i++) etat.batiments[i].niveau = data[cols[i]] || 0;
+
+        const badge = document.getElementById("current-user-badge");
+        badge.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = getSkinUrl(etat.username);
+        img.style.width = "22px";
+        img.style.height = "22px";
+        img.style.borderRadius = "4px";
+        badge.appendChild(img);
+        badge.appendChild(document.createTextNode(" " + etat.username));
+
+        document.getElementById("db-status").textContent = "● Mode Inspection (Admin)";
+        document.getElementById("db-status").style.color = "#38bdf8";
+        document.getElementById("argent-input").value = etat.argent;
+        document.getElementById("renaissance-input").value = etat.renaissance;
+        document.getElementById("expedition-input").value = etat.expedition;
+        document.getElementById("login-overlay").style.display = "none";
+        afficher(false);
+      };
+      connecter();
+    } else {
+      const pseudoSauvegarde = localStorage.getItem("dernierPseudoMinecraft");
+      if (pseudoSauvegarde) {
+        document.getElementById("username-input").value = pseudoSauvegarde;
+        connecter();
+      } else {
+        chargerListeComptes();
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Administration — PlasmaCube</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0c0b14; color: #e2e8f0; padding: 24px; }
+    .container { max-width: 1380px; margin: 0 auto; }
+
+    .auth-box { max-width: 380px; margin: 100px auto; background: #141224; border: 1px solid #2b264a; padding: 30px; border-radius: 10px; text-align: center; }
+    .auth-box h2 { color: #fff; font-size: 20px; margin-bottom: 6px; }
+    .auth-box p { color: #94a3b8; font-size: 13px; margin-bottom: 20px; }
+    .auth-input { width: 100%; background: #0b0a12; border: 1px solid #2b264a; color: #fff; padding: 11px 12px; border-radius: 6px; font-size: 14px; margin-bottom: 12px; outline: none; }
+    .auth-input:focus { border-color: #8b5cf6; }
+    .err-msg { color: #f87171; font-size: 13px; margin-bottom: 10px; display: none; }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; background: #141224; border: 1px solid #2b264a; padding: 14px 20px; border-radius: 10px; margin-bottom: 20px; }
+    .top-bar h1 { font-size: 18px; color: #fff; font-weight: 700; }
+    .nav-tabs { display: flex; gap: 8px; }
+    .tab-btn { background: #1c1933; border: 1px solid #2b264a; color: #cbd5e1; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; text-decoration: none; }
+    .tab-btn:hover { border-color: #8b5cf6; color: #fff; }
+    .tab-btn.active { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+
+    .btn-action { padding: 4px 9px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; border: 1px solid transparent; }
+    .btn-view { background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.4); color: #38bdf8; }
+    .btn-view:hover { background: #0284c7; color: #fff; }
+    .btn-edit { background: rgba(168, 85, 247, 0.15); border-color: rgba(168, 85, 247, 0.4); color: #c084fc; }
+    .btn-edit:hover { background: #7c3aed; color: #fff; }
+    .btn-danger { background: transparent; border: 1px solid #dc2626; color: #f87171; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .btn-danger:hover { background: #dc2626; color: #fff; }
+    .btn-primary { background: #7c3aed; border: none; color: #fff; padding: 11px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; width: 100%; }
+    .btn-primary:hover { background: #6d28d9; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi-card { background: #141224; border: 1px solid #2b264a; border-radius: 10px; padding: 18px; }
+    .kpi-card span { font-size: 12px; color: #94a3b8; display: block; margin-bottom: 6px; }
+    .kpi-card strong { font-size: 26px; color: #fff; }
+    .kpi-card.online strong { color: #4ade80; }
+    .kpi-card.gold strong { color: #facc15; }
+
+    .panel-box { background: #141224; border: 1px solid #2b264a; border-radius: 10px; padding: 18px; margin-bottom: 20px; }
+    .panel-box h3 { font-size: 15px; color: #fff; margin-bottom: 12px; }
+    .online-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .online-badge { background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.4); color: #4ade80; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+
+    .db-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .search-input { background: #0b0a12; border: 1px solid #2b264a; color: #fff; padding: 8px 12px; border-radius: 6px; width: 260px; font-size: 13px; outline: none; }
+    .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid #2b264a; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th { background: #1c1933; color: #e2e8f0; padding: 11px 10px; font-weight: 600; white-space: nowrap; }
+    td { padding: 10px; border-top: 1px solid #221e3b; color: #cbd5e1; white-space: nowrap; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+    .dot-on { background: #22c55e; }
+    .dot-off { background: #64748b; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(8, 7, 15, 0.88); display: none; align-items: center; justify-content: center; z-index: 300; padding: 16px; }
+    .modal-card { background: #141224; border: 1px solid #3c3466; border-radius: 12px; padding: 24px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; }
+    .modal-card h3 { color: #fff; font-size: 18px; margin-bottom: 14px; border-bottom: 1px solid #2b264a; padding-bottom: 10px; }
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 550px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+    .field-group label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+    .field-group input { width: 100%; background: #0b0a12; border: 1px solid #2b264a; color: #fff; padding: 8px 10px; border-radius: 6px; font-size: 13px; outline: none; }
+    .field-group input:focus { border-color: #a855f7; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+    .btn-del-small { background: rgba(220, 38, 38, 0.15); border-color: rgba(220, 38, 38, 0.4); color: #f87171; }
+    .btn-del-small:hover { background: #dc2626; color: #fff; }
+  </style>
+</head>
+<body>
+  <div id="auth-screen" class="auth-box">
+    <h2>Administration</h2>
+    <p>Connexion requise pour accéder au panneau de gestion.</p>
+    <div id="err-msg" class="err-msg">Identifiant ou mot de passe incorrect.</div>
+    <input type="text" id="admin-user" class="auth-input" placeholder="Identifiant" onkeydown="if(event.key==='Enter') loginAdmin()">
+    <input type="password" id="admin-pass" class="auth-input" placeholder="Mot de passe" onkeydown="if(event.key==='Enter') loginAdmin()">
+    <button class="btn-primary" onclick="loginAdmin()">Connexion</button>
+    <a href="/" style="display:inline-block; margin-top:14px; color:#94a3b8; font-size:12px; text-decoration:none;">Retour à l'optimiseur</a>
+  </div>
+
+  <div id="edit-modal" class="modal-overlay">
+    <div class="modal-card">
+      <h3 id="edit-modal-title">Modifier le profil</h3>
+      <div class="form-grid">
+        <div class="field-group"><label>Coins</label><input type="number" id="ed-argent" step="any"></div>
+        <div class="field-group"><label>Prestige</label><input type="number" id="ed-renaissance"></div>
+        <div class="field-group"><label>Expéditions (%)</label><input type="number" id="ed-expedition" step="any"></div>
+        <div class="field-group"><label>Nid de Chenipan</label><input type="number" id="ed-b0"></div>
+        <div class="field-group"><label>Dynamo Pikachu</label><input type="number" id="ed-b1"></div>
+        <div class="field-group"><label>Serre Germignon</label><input type="number" id="ed-b2"></div>
+        <div class="field-group"><label>Mine Racaillou</label><input type="number" id="ed-b3"></div>
+        <div class="field-group"><label>Centrale Magnéton</label><input type="number" id="ed-b4"></div>
+        <div class="field-group"><label>Banque Miaouss</label><input type="number" id="ed-b5"></div>
+        <div class="field-group"><label>Chantier Mackogneur</label><input type="number" id="ed-b6"></div>
+        <div class="field-group"><label>Labo Alakazam</label><input type="number" id="ed-b7"></div>
+        <div class="field-group"><label>Forge Dracaufeu</label><input type="number" id="ed-b8"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="tab-btn" onclick="fermerModale()">Annuler</button>
+        <button class="btn-primary" style="width:auto;" onclick="enregistrerModifDB()">Enregistrer dans .db</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-app" class="container" style="display:none;">
+    <div class="top-bar">
+      <h1>PlasmaCube — Administration</h1>
+      <div class="nav-tabs">
+        <button class="tab-btn active" id="btn-tab-1" onclick="changerOnglet(1)">Vue d'ensemble</button>
+        <button class="tab-btn" id="btn-tab-2" onclick="changerOnglet(2)">Liste des joueurs</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <a href="/" class="tab-btn">Site joueur</a>
+        <button class="tab-btn" onclick="chargerDonneesAdmin()">Actualiser</button>
+        <button class="btn-danger" onclick="logoutAdmin()">Déconnexion</button>
+      </div>
+    </div>
+
+    <div id="page-1">
+      <div class="kpi-grid">
+        <div class="kpi-card"><span>Joueurs enregistrés</span><strong id="kpi-total">0</strong></div>
+        <div class="kpi-card online"><span>En ligne actuellement</span><strong id="kpi-online">0</strong></div>
+        <div class="kpi-card gold"><span>Coins cumulés</span><strong id="kpi-coins">0</strong></div>
+        <div class="kpi-card"><span>Prestiges totaux</span><strong id="kpi-prestiges">0</strong></div>
+        <div class="kpi-card"><span>Équipiers cumulés</span><strong id="kpi-unites">0</strong></div>
+      </div>
+      <div class="panel-box">
+        <h3>Joueurs actifs (2 dernières minutes)</h3>
+        <div id="online-users-box" class="online-list"><span style="color:#64748b; font-size:13px;">Aucun joueur actif.</span></div>
+      </div>
+    </div>
+
+    <div id="page-2" style="display:none;">
+      <div class="panel-box">
+        <div class="db-toolbar">
+          <div>
+            <h3 style="margin-bottom:2px;">Profils joueurs</h3>
+            <span style="font-size:12px; color:#94a3b8;">Inspectez en 1 clic ou modifiez directement la base de données.</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="text" id="search-user" class="search-input" placeholder="Rechercher un pseudo..." oninput="filtrerTableau()">
+            <a href="/api/admin/download-db" class="tab-btn" style="background:#15803d; border-color:#15803d; color:#fff;">Exporter .db</a>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Statut</th>
+                <th>Joueur</th>
+                <th>Actions rapides</th>
+                <th>Coins</th>
+                <th>Prestige</th>
+                <th>Expé (%)</th>
+                <th>Succès</th>
+                <th>Chenipan</th>
+                <th>Pikachu</th>
+                <th>Germignon</th>
+                <th>Racaillou</th>
+                <th>Magnéton</th>
+                <th>Miaouss</th>
+                <th>Mackogneur</th>
+                <th>Alakazam</th>
+                <th>Dracaufeu</th>
+                <th>Dernière activité</th>
+              </tr>
+            </thead>
+            <tbody id="db-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    let allUsersData = [];
+    let userEnEdition = "";
+
+    function formaterNombre(n) {
+      if (n >= 1e12) return (n / 1e12).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + " Bio";
+      if (n >= 1e9) return (n / 1e9).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + " Md";
+      if (n >= 1e6) return (n / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + " M";
+      if (n >= 1e4) return (n / 1e3).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + " k";
+      return n.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+    }
+
+    async function verifierSession() {
+      const res = await fetch("/api/admin/status");
+      const data = await res.json();
+      if (data.authenticated) {
+        document.getElementById("auth-screen").style.display = "none";
+        document.getElementById("admin-app").style.display = "block";
+        chargerDonneesAdmin();
+      }
+    }
+
+    async function loginAdmin() {
+      const user = document.getElementById("admin-user").value.trim();
+      const pwd = document.getElementById("admin-pass").value;
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: user, password: pwd })
+      });
+      if (res.ok) {
+        document.getElementById("err-msg").style.display = "none";
+        document.getElementById("auth-screen").style.display = "none";
+        document.getElementById("admin-app").style.display = "block";
+        chargerDonneesAdmin();
+      } else {
+        document.getElementById("err-msg").style.display = "block";
+      }
+    }
+
+    async function logoutAdmin() {
+      await fetch("/api/admin/logout", { method: "POST" });
+      location.reload();
+    }
+
+    function changerOnglet(num) {
+      document.getElementById("page-1").style.display = num === 1 ? "block" : "none";
+      document.getElementById("page-2").style.display = num === 2 ? "block" : "none";
+      document.getElementById("btn-tab-1").className = "tab-btn" + (num === 1 ? " active" : "");
+      document.getElementById("btn-tab-2").className = "tab-btn" + (num === 2 ? " active" : "");
+    }
+
+    async function chargerDonneesAdmin() {
+      const res = await fetch("/api/admin/data");
+      if (!res.ok) return;
+      const data = await res.json();
+
+      document.getElementById("kpi-total").textContent = data.stats.total_users;
+      document.getElementById("kpi-online").textContent = data.stats.active_users_count;
+      document.getElementById("kpi-coins").textContent = formaterNombre(data.stats.total_coins);
+      document.getElementById("kpi-prestiges").textContent = data.stats.total_prestiges;
+      document.getElementById("kpi-unites").textContent = data.stats.total_unites.toLocaleString('fr-FR');
+
+      const onlineBox = document.getElementById("online-users-box");
+      onlineBox.innerHTML = "";
+      if (data.stats.active_users_list.length === 0) {
+        onlineBox.innerHTML = '<span style="color:#64748b; font-size:13px;">Aucun joueur actif.</span>';
+      } else {
+        data.stats.active_users_list.forEach(function(u) {
+          const badge = document.createElement("span");
+          badge.className = "online-badge";
+          badge.textContent = u;
+          onlineBox.appendChild(badge);
+        });
+      }
+
+      allUsersData = data.utilisateurs;
+      filtrerTableau();
+    }
+
+    function ouvrirModale(username) {
+      const u = allUsersData.find(function(x) { return x.username === username; });
+      if (!u) return;
+      userEnEdition = username;
+      document.getElementById("edit-modal-title").textContent = "Modifier le profil : " + username;
+      document.getElementById("ed-argent").value = u.argent;
+      document.getElementById("ed-renaissance").value = u.renaissance;
+      document.getElementById("ed-expedition").value = u.expedition;
+      const cols = ["chenipan", "pikachu", "germignon", "racaillou", "magneton", "miaouss", "mackogneur", "alakazam", "dracaufeu"];
+      cols.forEach(function(c, idx) { document.getElementById("ed-b" + idx).value = u[c] || 0; });
+      document.getElementById("edit-modal").style.display = "flex";
+    }
+
+    function fermerModale() {
+      document.getElementById("edit-modal").style.display = "none";
+    }
+
+    async function enregistrerModifDB() {
+      if (!userEnEdition) return;
+      const niveaux = [];
+      for (let i = 0; i < 9; i++) niveaux.push(parseInt(document.getElementById("ed-b" + i).value) || 0);
+
+      await fetch("/api/admin/update/" + encodeURIComponent(userEnEdition), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          argent: parseFloat(document.getElementById("ed-argent").value) || 0,
+          renaissance: parseInt(document.getElementById("ed-renaissance").value) || 0,
+          expedition: parseFloat(document.getElementById("ed-expedition").value) || 0,
+          niveaux: niveaux
+        })
+      });
+      fermerModale();
+      chargerDonneesAdmin();
+    }
+
+    function filtrerTableau() {
+      const filtre = document.getElementById("search-user").value.toLowerCase();
+      const tbody = document.getElementById("db-table-body");
+      tbody.innerHTML = "";
+
+      allUsersData.forEach(function(u) {
+        if (filtre && !u.username.toLowerCase().includes(filtre)) return;
+
+        const tr = document.createElement("tr");
+        const dotClass = u.est_en_ligne ? "dot-on" : "dot-off";
+        const statutTxt = u.est_en_ligne ? "En ligne" : "Hors ligne";
+        const skinUrl = "/api/skin/" + encodeURIComponent(u.username);
+        const inspectUrl = "/?inspect=" + encodeURIComponent(u.username);
+
+                tr.innerHTML =
+          '<td><span class="status-dot ' + dotClass + '"></span>' + statutTxt + '</td>' +
+          '<td><img src="' + skinUrl + '" style="width:20px; height:20px; border-radius:3px; vertical-align:middle; margin-right:8px;"><strong style="color:#fff;">' + u.username + '</strong></td>' +
+          '<td style="display:flex; gap:6px;">' +
+            '<a href="' + inspectUrl + '" target="_blank" class="btn-action btn-view" title="Voir sa partie">Voir</a>' +
+            '<button class="btn-action btn-edit" onclick="ouvrirModale(\'' + u.username + '\')">Modifier</button>' +
+            '<button class="btn-action btn-del-small" onclick="supprimerCompte(\'' + u.username + '\')">Supprimer</button>' +
+          '</td>' +
+          '<td style="color:#facc15; font-weight:600;">' + formaterNombre(u.argent) + '</td>' +
+          '<td>' + u.renaissance + '</td>' +
+          '<td>' + u.expedition + ' %</td>' +
+          '<td>' + u.nb_succes + ' / 17</td>' +
+          '<td>' + u.chenipan + '</td>' +
+          '<td>' + u.pikachu + '</td>' +
+          '<td>' + u.germignon + '</td>' +
+          '<td>' + u.racaillou + '</td>' +
+          '<td>' + u.magneton + '</td>' +
+          '<td>' + u.miaouss + '</td>' +
+          '<td>' + u.mackogneur + '</td>' +
+          '<td>' + u.alakazam + '</td>' +
+          '<td>' + u.dracaufeu + '</td>' +
+          '<td style="font-size:12px; color:#94a3b8;">' + (u.derniere_connexion || "-") + '</td>';
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function supprimerCompte(username) {
+      if (confirm("Supprimer le profil de '" + username + "' ?")) {
+        await fetch("/api/admin/delete/" + encodeURIComponent(username), { method: "DELETE" });
+        chargerDonneesAdmin();
+      }
+    }
+
+    setInterval(function() {
+      if (document.getElementById("admin-app").style.display === "block" && document.getElementById("edit-modal").style.display !== "flex") {
+        chargerDonneesAdmin();
+      }
+    }, 15000);
+
+    verifierSession();
+  </script>
+</body>
+</html>
