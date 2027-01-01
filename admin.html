@@ -299,7 +299,7 @@
         const tr = document.createElement("tr");
         const dotClass = u.est_en_ligne ? "dot-on" : "dot-off";
         const statutTxt = u.est_en_ligne ? "En ligne" : "Hors ligne";
-        const skinUrl = "https://minotar.net" + encodeURIComponent(u.username) + "/100.png";
+        const skinUrl = "https://minotar.net" + "/avatar/" + encodeURIComponent(u.username) + "/100.png";
         const inspectUrl = "/?inspect=" + encodeURIComponent(u.username);
 
                 tr.innerHTML =
