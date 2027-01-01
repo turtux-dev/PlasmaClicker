@@ -330,8 +330,9 @@
     let meilleurIndexActuel = 0;
 
     function getSkinUrl(profil) {
-      return "/api/skin/" + encodeURIComponent(profil);
+      return "https://minotar.net" + encodeURIComponent(profil) + "/100.png";
     }
+
 
     function toggleMenu() {
       document.getElementById("nav-collapsible").classList.toggle("open");
