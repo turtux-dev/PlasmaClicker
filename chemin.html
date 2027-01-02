@@ -38,7 +38,7 @@
     .admin-footer-btn:hover { border-color: var(--accent); color: #fff; }
     .mobile-toggle { display: none; background: #1c1930; border: 1px solid var(--border); color: #fff; padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
 
-    .main-wrapper { margin-left: 245px; flex: 1; padding: 26px 30px; max-width: 1380px; }
+    .main-wrapper { margin-left: 245px; flex: 1; padding: 20px 30px; max-width: 1380px; }
     @media (max-width: 1050px) {
       body { flex-direction: column; }
       .left-nav { position: sticky; top: 0; width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px 18px; border-right: none; border-bottom: 1px solid var(--border); gap: 10px; }
@@ -56,11 +56,8 @@
       .main-wrapper { margin-left: 0; padding: 18px; }
     }
 
-    .page-header { margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .page-header h1 { font-size: 24px; font-weight: 700; color: #fff; }
-    .page-header h1 span { color: var(--highlight); }
-    .sub-nav { display: flex; gap: 8px; }
-    .btn-outil { height: 38px; padding: 0 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; color: var(--text-main); font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    .sub-nav { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .btn-outil { height: 42px; padding: 0 18px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; color: var(--text-main); font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
     .btn-outil:hover, .btn-outil.actif { border-color: var(--accent); background: #211d38; color: #fff; }
 
     .bloc-selection { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
@@ -110,10 +107,10 @@
 
       <div class="nav-collapsible" id="nav-collapsible">
         <div class="nav-label">Navigation</div>
-            <a href="/index_bais" class="btn-outil">Fusion</a>
-            <a href="/chemin.html" class="btn-outil">Chemin</a>
-            <a href="/stocks.html" class="btn-outil">Mes stocks</a>   
-            <a href="/map.html" class="btn-outil">Map</a>
+        <a href="/" class="nav-item">Optimiseur</a>
+        <a href="/index_bais" class="nav-item active">Baies</a>
+        <a href="/informations" class="nav-item">Informations</a>
+
         <div class="nav-label">Compte</div>
         <button class="nav-item" onclick="changerCompte()">Changer de pseudo</button>
       </div>
@@ -125,15 +122,11 @@
   </aside>
 
   <main class="main-wrapper">
-    <div class="page-header">
-      <div>
-        <h1>Encyclopédie des <span>Baies</span></h1>
-      </div>
-      <div class="sub-nav">
-        <a href="/index_bais" class="btn-outil">Fusion</a>
-        <a href="/chemin.html" class="btn-outil actif">Chemin</a>
-        <a href="/stocks.html" class="btn-outil">Mes stocks</a>
-      </div>
+    <div class="sub-nav">
+      <a href="/index_bais" class="btn-outil">Fusion</a>
+      <a href="/chemin.html" class="btn-outil actif">Chemin</a>
+      <a href="/stocks.html" class="btn-outil">Mes stocks</a>
+      <a href="/map.html" class="btn-outil">Map</a>
     </div>
 
     <div class="bloc-selection">
