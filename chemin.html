@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>PlasmaCube — Baies (Chemin)</title>
+  <style>
+    :root {
+      --bg-main: #0c0b14;
+      --bg-sidebar: #110f1d;
+      --bg-card: #161426;
+      --bg-input: #0c0b14;
+      --border: #282442;
+      --accent: #7c3aed;
+      --highlight: #a855f7;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; }
+
+    .left-nav { width: 245px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; padding: 20px 14px; position: fixed; top: 0; bottom: 0; left: 0; z-index: 150; }
+    .brand-box { display: flex; align-items: center; gap: 10px; padding: 0 6px 16px 6px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .brand-logo { width: 32px; height: 32px; border-radius: 8px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; color: #fff; }
+    .brand-title { font-weight: 700; font-size: 16px; color: #fff; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+
+    .profile-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 18px; }
+    .user-badge { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: #fff; }
+    .save-status { font-size: 11px; color: #4ade80; display: block; margin-top: 4px; }
+
+    .nav-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #64748b; font-weight: 700; margin: 14px 8px 6px 8px; }
+    .nav-item { display: block; width: 100%; background: transparent; border: 1px solid transparent; color: var(--text-muted); padding: 9px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; text-decoration: none; margin-bottom: 3px; }
+    .nav-item:hover { background: #1c1930; color: #fff; }
+    .nav-item.active { background: #211d38; border-color: #362f5c; color: #fff; }
+
+    .admin-footer-btn { display: block; text-align: center; width: 100%; background: #1c1930; border: 1px solid var(--border); color: #cbd5e1; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .admin-footer-btn:hover { border-color: var(--accent); color: #fff; }
+    .mobile-toggle { display: none; background: #1c1930; border: 1px solid var(--border); color: #fff; padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    .main-wrapper { margin-left: 245px; flex: 1; padding: 26px 30px; max-width: 1380px; }
+    @media (max-width: 1050px) {
+      body { flex-direction: column; }
+      .left-nav { position: sticky; top: 0; width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px 18px; border-right: none; border-bottom: 1px solid var(--border); gap: 10px; }
+      .left-nav > div:first-child { display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 10px; }
+      .brand-box { border-bottom: none; padding: 0; margin: 0; }
+      .profile-card { margin: 0; padding: 6px 10px; display: flex; align-items: center; gap: 10px; }
+      .save-status { margin-top: 0; }
+      .mobile-toggle { display: inline-block; }
+      .nav-collapsible { display: none; width: 100%; padding-top: 10px; border-top: 1px solid var(--border); margin-top: 6px; }
+      .nav-collapsible.open { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .nav-label { display: none; }
+      .nav-item { width: auto; margin: 0; padding: 7px 12px; }
+      .left-nav > div:last-child { display: none; }
+      .left-nav.open > div:last-child { display: block; width: 100%; margin-top: 6px; }
+      .main-wrapper { margin-left: 0; padding: 18px; }
+    }
+
+    .page-header { margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .page-header h1 { font-size: 24px; font-weight: 700; color: #fff; }
+    .page-header h1 span { color: var(--highlight); }
+    .sub-nav { display: flex; gap: 8px; }
+    .btn-outil { height: 38px; padding: 0 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; color: var(--text-main); font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    .btn-outil:hover, .btn-outil.actif { border-color: var(--accent); background: #211d38; color: #fff; }
+
+    .bloc-selection { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    .bloc-selection h2 { font-size: 16px; color: #fff; margin-bottom: 4px; }
+    .sous-titre { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
+    .grille-baies { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 10px; }
+    .rond-choix { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; text-align: center; font-size: 12px; font-weight: 600; color: #cbd5e1; }
+    .rond-choix:hover { border-color: #4c437a; }
+    .rond-choix.possedee { border-color: #10b981; background: rgba(16, 185, 129, 0.14); color: #fff; }
+    .rond-choix.objectif { border-color: var(--highlight); background: rgba(168, 85, 247, 0.18); color: #fff; }
+    .rond-choix img, .rond-mini img, .noeud-chemin img { width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; }
+
+    .carte-nature { background: #1e1926; border: 1px solid #854d0e; border-radius: 12px; padding: 18px; margin-bottom: 20px; text-align: center; }
+    .carte-nature h3 { font-size: 15px; color: #fbbf24; margin-bottom: 12px; }
+    .rond-mini { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; background: var(--bg-input); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+
+    .zone-graphe-chemin { position: relative; width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-top: 12px; }
+    #svg-chemin { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #svg-chemin path { fill: none; stroke: #52525b; stroke-width: 2.5; }
+    .noeud-chemin { position: absolute; width: 106px; height: 106px; border-radius: 50%; background: var(--bg-card); border: 2px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; font-size: 11px; font-weight: 600; text-align: center; cursor: grab; user-select: none; }
+    .noeud-chemin.est-possede { border-color: #10b981; background: #102a24; }
+    .noeud-chemin.est-nature { border-color: #d97706; background: #291d11; }
+    .noeud-chemin.est-cible { border-color: var(--highlight); background: #241b42; }
+    .legende-graphe { display: flex; justify-content: center; gap: 18px; margin-top: 14px; font-size: 12px; color: var(--text-muted); flex-wrap: wrap; }
+    .point-legende { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+    .btn-action-outil { padding: 10px 18px; background: var(--accent); border: none; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <aside class="left-nav" id="left-nav">
+    <div>
+      <div class="brand-box">
+        <div class="brand-logo">PC</div>
+        <div>
+          <div class="brand-title">PlasmaCube</div>
+          <div class="brand-sub">Outils Clicker</div>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="profile-card">
+          <div class="user-badge" id="current-user-badge">Non connecté</div>
+          <span class="save-status" id="db-status">● Profil sauvegardé</span>
+        </div>
+        <button class="mobile-toggle" onclick="toggleMenu()">☰ Menu</button>
+      </div>
+
+      <div class="nav-collapsible" id="nav-collapsible">
+        <div class="nav-label">Navigation</div>
+            <a href="/index_bais" class="btn-outil">Fusion</a>
+            <a href="/chemin.html" class="btn-outil">Chemin</a>
+            <a href="/stocks.html" class="btn-outil">Mes stocks</a>   
+            <a href="/map.html" class="btn-outil">Map</a>
+        <div class="nav-label">Compte</div>
+        <button class="nav-item" onclick="changerCompte()">Changer de pseudo</button>
+      </div>
+    </div>
+
+    <div>
+      <a href="/admin" class="admin-footer-btn">Administration</a>
+    </div>
+  </aside>
+
+  <main class="main-wrapper">
+    <div class="page-header">
+      <div>
+        <h1>Encyclopédie des <span>Baies</span></h1>
+      </div>
+      <div class="sub-nav">
+        <a href="/index_bais" class="btn-outil">Fusion</a>
+        <a href="/chemin.html" class="btn-outil actif">Chemin</a>
+        <a href="/stocks.html" class="btn-outil">Mes stocks</a>
+      </div>
+    </div>
+
+    <div class="bloc-selection">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <h2>1. Baies que tu possèdes</h2>
+          <p class="sous-titre" style="margin-bottom:0;">Clique sur les baies déjà dans ton sac (en vert) ou relie ton inventaire sauvegardé.</p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <label style="font-size:13px; display:flex; align-items:center; gap:6px; cursor:pointer; background:#0c0b14; padding:7px 12px; border-radius:8px; border:1px solid #282442;">
+            <input type="checkbox" id="check-lier-stocks"> Relier à Mes stocks
+          </label>
+          <button type="button" id="btn-tout-cocher" class="btn-outil">Tout sélectionner</button>
+          <button type="button" id="btn-tout-vider" class="btn-outil">Tout vider</button>
+        </div>
+      </div>
+      <div id="grille-possedees" class="grille-baies"></div>
+    </div>
+
+    <div class="bloc-selection">
+      <h2>2. Baie que tu veux obtenir</h2>
+      <p class="sous-titre">Clique sur ton objectif (en violet) pour générer son arbre de fusion.</p>
+      <div id="grille-objectif" class="grille-baies"></div>
+    </div>
+
+    <div id="zone-resultat"></div>
+  </main>
+
+  <script>
+    window.MES_BAIES = [];
+    function toggleMenu() {
+      document.getElementById("nav-collapsible").classList.toggle("open");
+      document.getElementById("left-nav").classList.toggle("open");
+    }
+    function changerCompte() {
+      localStorage.removeItem("dernierPseudoMinecraft");
+      window.location.href = "/";
+    }
+    (async function() {
+      const pseudo = localStorage.getItem("dernierPseudoMinecraft");
+      if (pseudo) {
+        const badge = document.getElementById("current-user-badge");
+        badge.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = "https://minotar.net" + "/avatar/" + encodeURIComponent(pseudo) + "/100.png";
+        img.style.width = "22px"; img.style.height = "22px"; img.style.borderRadius = "4px";
+        badge.appendChild(img);
+        badge.appendChild(document.createTextNode(" " + pseudo));
+        try {
+          const res = await fetch("/api/charger/" + encodeURIComponent(pseudo));
+          if (res.ok) {
+            const data = await res.json();
+            if (data.baies_stocks) localStorage.setItem("INVENTAIRE_BAIES_V1", JSON.stringify(data.baies_stocks));
+          }
+        } catch (e) {}
+      } else {
+        document.getElementById("db-status").textContent = "● Aucun compte actif";
+        document.getElementById("db-status").style.color = "#94a3b8";
+      }
+    })();
+  </script>
+  <script src="bais/oran.js"></script>
+  <script src="bais/lum.js"></script>
+  <script src="bais/cheri.js"></script>
+  <script src="bais/chesto.js"></script>
+  <script src="bais/sitrus.js"></script>
+  <script src="bais/mago.js"></script>
+  <script src="bais/nanab.js"></script>
+  <script src="bais/leppa.js"></script>
+  <script src="bais/figy.js"></script>
+  <script src="bais/bluk.js"></script>
+  <script src="bais/razz.js"></script>
+  <script src="bais/pecha.js"></script>
+  <script src="bais/aspear.js"></script>
+  <script src="bais/rawst.js"></script>
+  <script src="bais/hopo.js"></script>
+  <script src="bais/enigma.js"></script>
+  <script src="bais/occa.js"></script>
+  <script src="bais/passho.js"></script>
+  <script src="bais/wacam.js"></script>
+  <script src="bais/moranga.js"></script>
+  <script src="bais/persim.js"></script>
+  <script src="bais/wepear.js"></script>
+  <script src="bais/pinap.js"></script>
+  <script src="bais/aguav.js"></script>
+  <script src="bais/rabuta.js"></script>
+  <script src="bais/babiri.js"></script>
+  <script src="bais/durin.js"></script>
+  <script src="bais/shuca.js"></script>
+  <script src="bais/hondrew.js"></script>
+  <script src="chemin.js"></script>
+</body>
+</html>

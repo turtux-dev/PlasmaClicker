@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>PlasmaCube — Map de la Serre</title>
+  <style>
+    :root {
+      --bg-main: #0c0b14;
+      --bg-sidebar: #110f1d;
+      --bg-card: #161426;
+      --bg-input: #0c0b14;
+      --border: #282442;
+      --accent: #7c3aed;
+      --highlight: #a855f7;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; }
+
+    .left-nav { width: 245px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; padding: 20px 14px; position: fixed; top: 0; bottom: 0; left: 0; z-index: 150; }
+    .brand-box { display: flex; align-items: center; gap: 10px; padding: 0 6px 16px 6px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .brand-logo { width: 32px; height: 32px; border-radius: 8px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; color: #fff; }
+    .brand-title { font-weight: 700; font-size: 16px; color: #fff; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+
+    .profile-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 18px; }
+    .user-badge { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: #fff; }
+    .save-status { font-size: 11px; color: #4ade80; display: block; margin-top: 4px; }
+
+    .nav-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #64748b; font-weight: 700; margin: 14px 8px 6px 8px; }
+    .nav-item { display: block; width: 100%; background: transparent; border: 1px solid transparent; color: var(--text-muted); padding: 9px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; text-decoration: none; margin-bottom: 3px; }
+    .nav-item:hover { background: #1c1930; color: #fff; }
+    .nav-item.active { background: #211d38; border-color: #362f5c; color: #fff; }
+
+    .admin-footer-btn { display: block; text-align: center; width: 100%; background: #1c1930; border: 1px solid var(--border); color: #cbd5e1; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .admin-footer-btn:hover { border-color: var(--accent); color: #fff; }
+    .mobile-toggle { display: none; background: #1c1930; border: 1px solid var(--border); color: #fff; padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    .main-wrapper { margin-left: 245px; flex: 1; padding: 26px 30px; max-width: 1380px; }
+    @media (max-width: 1050px) {
+      body { flex-direction: column; }
+      .left-nav { position: sticky; top: 0; width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px 18px; border-right: none; border-bottom: 1px solid var(--border); gap: 10px; }
+      .left-nav > div:first-child { display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 10px; }
+      .brand-box { border-bottom: none; padding: 0; margin: 0; }
+      .profile-card { margin: 0; padding: 6px 10px; display: flex; align-items: center; gap: 10px; }
+      .save-status { margin-top: 0; }
+      .mobile-toggle { display: inline-block; }
+      .nav-collapsible { display: none; width: 100%; padding-top: 10px; border-top: 1px solid var(--border); margin-top: 6px; }
+      .nav-collapsible.open { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .nav-label { display: none; }
+      .nav-item { width: auto; margin: 0; padding: 7px 12px; }
+      .left-nav > div:last-child { display: none; }
+      .left-nav.open > div:last-child { display: block; width: 100%; margin-top: 6px; }
+      .main-wrapper { margin-left: 0; padding: 18px; }
+    }
+
+    .page-header { margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .page-header h1 { font-size: 24px; font-weight: 700; color: #fff; }
+    .page-header h1 span { color: var(--highlight); }
+    .sub-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-outil { height: 38px; padding: 0 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; color: var(--text-main); font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    .btn-outil:hover, .btn-outil.actif { border-color: var(--accent); background: #211d38; color: #fff; }
+
+    .panel-map { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; max-width: 820px; margin: 0 auto; }
+
+    .map-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .floor-tabs { display: flex; gap: 8px; }
+    .floor-btn { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-muted); padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .floor-btn:hover { border-color: var(--highlight); color: #fff; }
+    .floor-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .search-map { background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 9px 14px; border-radius: 8px; font-size: 13px; width: 250px; outline: none; }
+    .search-map:focus { border-color: var(--highlight); }
+
+    .farm-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; background: #0c0b14; padding: 14px; border-radius: 12px; border: 1px solid #282442; }
+    .plot-cell { aspect-ratio: 1 / 1; background: #161426; border: 2px solid #282442; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; text-align: center; position: relative; transition: transform 0.15s, border-color 0.15s, opacity 0.2s; }
+    .plot-cell.ring-A { border-color: rgba(234, 179, 8, 0.55); background: rgba(234, 179, 8, 0.06); }
+    .plot-cell.ring-B { border-color: rgba(168, 85, 247, 0.45); background: rgba(168, 85, 247, 0.05); }
+    .plot-cell.ring-C { border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.04); }
+    .plot-cell.has-berry { cursor: pointer; }
+    .plot-cell.has-berry:hover { border-color: #fff; transform: translateY(-2px); background: #211d38; }
+
+    .plot-cell.dimmed { opacity: 0.22; }
+    .plot-cell.highlighted { border-color: #4ade80 !important; box-shadow: 0 0 16px rgba(74, 222, 128, 0.45); transform: scale(1.04); z-index: 5; }
+
+    .plot-cell img { width: 38px; height: 38px; object-fit: contain; image-rendering: pixelated; }
+    .plot-cell span.b-lbl { font-size: 11px; font-weight: 600; color: #e2e8f0; margin-top: 4px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .plot-code { position: absolute; top: 4px; left: 6px; font-size: 10px; font-weight: 800; }
+    .ring-A .plot-code { color: #facc15; }
+    .ring-B .plot-code { color: #c084fc; }
+    .ring-C .plot-code { color: #38bdf8; }
+
+    .map-hint { text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <aside class="left-nav" id="left-nav">
+    <div>
+      <div class="brand-box">
+        <div class="brand-logo">PC</div>
+        <div>
+          <div class="brand-title">PlasmaCube</div>
+          <div class="brand-sub">Outils Clicker</div>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="profile-card">
+          <div class="user-badge" id="current-user-badge">Non connecté</div>
+          <span class="save-status" id="db-status">● Profil sauvegardé</span>
+        </div>
+        <button class="mobile-toggle" onclick="toggleMenu()">☰ Menu</button>
+      </div>
+
+      <div class="nav-collapsible" id="nav-collapsible">
+        <div class="nav-label">Navigation</div>
+        <a href="/" class="nav-item">Optimiseur</a>
+        <a href="/index_bais" class="nav-item active">Baies</a>
+        <a href="/informations" class="nav-item">Informations</a>
+
+        <div class="nav-label">Compte</div>
+        <button class="nav-item" onclick="changerCompte()">Changer de pseudo</button>
+      </div>
+    </div>
+
+    <div>
+      <a href="/admin" class="admin-footer-btn">Administration</a>
+    </div>
+  </aside>
+
+  <main class="main-wrapper">
+    <div class="page-header">
+      <div>
+        <h1>Map de la <span>Serre</span></h1>
+      </div>
+      <div class="sub-nav">
+        <a href="/index_bais" class="btn-outil">Fusion</a>
+        <a href="/chemin.html" class="btn-outil">Chemin</a>
+        <a href="/stocks.html" class="btn-outil">Mes stocks</a>
+        <a href="/map.html" class="btn-outil actif">Map</a>
+      </div>
+    </div>
+
+    <div class="panel-map">
+      <div class="map-toolbar">
+        <div class="floor-tabs">
+          <button class="floor-btn active" id="btn-etage-1" onclick="changerEtage(1)">1er étage</button>
+          <button class="floor-btn" id="btn-etage-2" onclick="changerEtage(2)">2e étage</button>
+        </div>
+        <input type="text" id="search-map" class="search-map" placeholder="🔍 Trouver une baie..." oninput="afficherGrilleMap()">
+      </div>
+
+      <div id="farm-grid" class="farm-grid"></div>
+      <p class="map-hint">Clique sur une parcelle pour ouvrir la fiche de la baie dans Fusion.</p>
+    </div>
+  </main>
+
+  <script>
+    window.MES_BAIES = [];
+    let etageActuel = 1;
+
+    // Plan officiel du 1er étage (Anneaux A, B, C)
+    const PLAN_ETAGE_1 = [
+      // Ligne 1
+      { code: "C3", ring: "C", baieId: "kebia-berry", nomSecours: "Kebia" },
+      { code: "C4", ring: "C", baieId: "shuca-berry", nomSecours: "Shuca" },
+      { code: "C5", ring: "C", baieId: "coba-berry", nomSecours: "Coba" },
+      { code: "C6", ring: "C", baieId: "payapa-berry", nomSecours: "Payapa" },
+      { code: "C7", ring: "C", baieId: "tanga-berry", nomSecours: "Tanga" },
+      { code: "C8", ring: "C", baieId: "charti-berry", nomSecours: "Charti" },
+      // Ligne 2
+      { code: "C2", ring: "C", baieId: "chople-berry", nomSecours: "Chople" },
+      { code: "B2", ring: "B", baieId: "aspear-berry", nomSecours: "Aspear" },
+      { code: "B3", ring: "B", baieId: "persim-berry", nomSecours: "Persim" },
+      { code: "B4", ring: "B", baieId: "razz-berry", nomSecours: "Razz" },
+      { code: "B5", ring: "B", baieId: "bluk-berry", nomSecours: "Bluk" },
+      { code: "C9", ring: "C", baieId: "kasib-berry", nomSecours: "Kasib" },
+      // Ligne 3 (Centre haut A1, A2)
+      { code: "C1", ring: "C", baieId: "yache-berry", nomSecours: "Yache" },
+      { code: "B1", ring: "B", baieId: "rawst-berry", nomSecours: "Rawst" },
+      { code: "A1", ring: "A", baieId: "oran-berry", nomSecours: "Oran" },
+      { code: "A2", ring: "A", baieId: "cheri-berry", nomSecours: "Cheri" },
+      { code: "B6", ring: "B", baieId: "nanab-berry", nomSecours: "Nanab" },
+      { code: "C10", ring: "C", baieId: "haban-berry", nomSecours: "Haban" },
+      // Ligne 4 (Centre bas A4, A3)
+      { code: "", ring: "C", baieId: "", nomSecours: "Vide" },
+      { code: "B12", ring: "B", baieId: "rindo-berry", nomSecours: "Rindo" },
+      { code: "A4", ring: "A", baieId: "pecha-berry", nomSecours: "Pecha" },
+      { code: "A3", ring: "A", baieId: "chesto-berry", nomSecours: "Chesto" },
+      { code: "B7", ring: "B", baieId: "wepear-berry", nomSecours: "Wepear" },
+      { code: "C11", ring: "C", baieId: "colbur-berry", nomSecours: "Colbur" },
+      // Ligne 5
+      { code: "", ring: "C", baieId: "", nomSecours: "Vide" },
+      { code: "B11", ring: "B", baieId: "wacan-berry", nomSecours: "Wacan" },
+      { code: "B10", ring: "B", baieId: "passho-berry", nomSecours: "Passho" },
+      { code: "B9", ring: "B", baieId: "occa-berry", nomSecours: "Occa" },
+      { code: "B8", ring: "B", baieId: "pinap-berry", nomSecours: "Pinap" },
+      { code: "C12", ring: "C", baieId: "babiri-berry", nomSecours: "Babiri" },
+      // Ligne 6
+      { code: "", ring: "C", baieId: "", nomSecours: "Vide" },
+      { code: "", ring: "C", baieId: "", nomSecours: "Vide" },
+      { code: "", ring: "C", baieId: "", nomSecours: "Vide" },
+      { code: "", ring: "C", baieId: "", nomSecours: "Vide" },
+      { code: "C14", ring: "C", baieId: "roseli-berry", nomSecours: "Roseli" },
+      { code: "C13", ring: "C", baieId: "chilan-berry", nomSecours: "Chilan" }
+    ];
+
+    // Plan du 2e étage (prêt à compléter)
+    const PLAN_ETAGE_2 = Array.from({ length: 36 }, (_, i) => {
+      const r = Math.floor(i / 6), c = i % 6;
+      const ring = (r >= 2 && r <= 3 && c >= 2 && c <= 3) ? "A" : ((r >= 1 && r <= 4 && c >= 1 && c <= 4) ? "B" : "C");
+      return { code: "", ring: ring, baieId: "", nomSecours: "Vide" };
+    });
+
+    function toggleMenu() {
+      document.getElementById("nav-collapsible").classList.toggle("open");
+      document.getElementById("left-nav").classList.toggle("open");
+    }
+
+    function changerCompte() {
+      localStorage.removeItem("dernierPseudoMinecraft");
+      window.location.href = "/";
+    }
+
+    function changerEtage(num) {
+      etageActuel = num;
+      document.getElementById("btn-etage-1").classList.toggle("active", num === 1);
+      document.getElementById("btn-etage-2").classList.toggle("active", num === 2);
+      afficherGrilleMap();
+    }
+
+    function afficherGrilleMap() {
+      const grid = document.getElementById("farm-grid");
+      grid.innerHTML = "";
+      const recherche = document.getElementById("search-map").value.toLowerCase().trim();
+      const plan = etageActuel === 1 ? PLAN_ETAGE_1 : PLAN_ETAGE_2;
+
+      plan.forEach(slot => {
+        const cell = document.createElement("div");
+        const baie = slot.baieId ? window.MES_BAIES.find(x => x.id === slot.baieId) : null;
+        const nomAffiche = baie ? baie.nom : slot.nomSecours;
+        const imgSrc = baie ? baie.image : (slot.baieId ? "image/" + slot.baieId + ".png" : "");
+
+        cell.className = "plot-cell ring-" + slot.ring + (slot.baieId ? " has-berry" : "");
+
+        if (recherche) {
+          const match = nomAffiche.toLowerCase().includes(recherche) || slot.code.toLowerCase().includes(recherche);
+          cell.classList.add(match && slot.baieId ? "highlighted" : "dimmed");
+        }
+
+        if (slot.baieId) {
+          cell.innerHTML =
+            '<span class="plot-code">' + slot.code + '</span>' +
+            '<img src="' + imgSrc + '" alt="" onerror="this.style.visibility=\'hidden\'">' +
+            '<span class="b-lbl">' + nomAffiche + '</span>';
+          cell.onclick = () => {
+            window.location.href = "/index_bais?baie=" + encodeURIComponent(slot.baieId);
+          };
+        } else {
+          cell.innerHTML = '<span class="b-lbl" style="color:#475569;">Vide</span>';
+        }
+
+        grid.appendChild(cell);
+      });
+    }
+
+    const pseudo = localStorage.getItem("dernierPseudoMinecraft");
+    if (pseudo) {
+      const badge = document.getElementById("current-user-badge");
+      badge.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = "https://minotar.net" + "/avatar/" + encodeURIComponent(pseudo) + "/100.png";
+      img.style.width = "22px"; img.style.height = "22px"; img.style.borderRadius = "4px";
+      badge.appendChild(img);
+      badge.appendChild(document.createTextNode(" " + pseudo));
+    } else {
+      document.getElementById("db-status").textContent = "● Aucun compte actif";
+      document.getElementById("db-status").style.color = "#94a3b8";
+    }
+  </script>
+  <script src="bais/oran.js"></script>
+  <script src="bais/lum.js"></script>
+  <script src="bais/cheri.js"></script>
+  <script src="bais/chesto.js"></script>
+  <script src="bais/sitrus.js"></script>
+  <script src="bais/mago.js"></script>
+  <script src="bais/nanab.js"></script>
+  <script src="bais/leppa.js"></script>
+  <script src="bais/figy.js"></script>
+  <script src="bais/bluk.js"></script>
+  <script src="bais/razz.js"></script>
+  <script src="bais/pecha.js"></script>
+  <script src="bais/aspear.js"></script>
+  <script src="bais/rawst.js"></script>
+  <script src="bais/hopo.js"></script>
+  <script src="bais/enigma.js"></script>
+  <script src="bais/occa.js"></script>
+  <script src="bais/passho.js"></script>
+  <script src="bais/wacam.js"></script>
+  <script src="bais/moranga.js"></script>
+  <script src="bais/persim.js"></script>
+  <script src="bais/wepear.js"></script>
+  <script src="bais/pinap.js"></script>
+  <script src="bais/aguav.js"></script>
+  <script src="bais/rabuta.js"></script>
+  <script src="bais/babiri.js"></script>
+  <script src="bais/durin.js"></script>
+  <script src="bais/shuca.js"></script>
+  <script src="bais/hondrew.js"></script>
+  <script>afficherGrilleMap();</script>
+</body>
+</html>

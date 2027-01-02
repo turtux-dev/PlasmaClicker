@@ -182,6 +182,7 @@
       <div class="nav-collapsible" id="nav-collapsible">
         <div class="nav-label">Navigation</div>
         <a href="/" class="nav-item active">Optimiseur</a>
+        <a href="/index_bais" class="nav-item">Baies</a>
         <a href="/informations" class="nav-item">Informations</a>
 
         <div class="nav-label">Compte</div>
@@ -333,8 +334,6 @@
     function getSkinUrl(profil) {
       return "https://minotar.net" + "/avatar/" + encodeURIComponent(profil) + "/100.png";
     }
-
-
 
     function toggleMenu() {
       document.getElementById("nav-collapsible").classList.toggle("open");
@@ -770,7 +769,7 @@
       } else {
         chargerListeComptes();
       }
-    }    
+    }
   </script>
 </body>
 </html>

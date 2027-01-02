@@ -8,11 +8,13 @@ from flask import Flask, request, jsonify, send_file, session, Response
 
 app = Flask(__name__)
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 app.secret_key = os.environ.get("SECRET_KEY", "arthur1004")
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "arthur1004")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
 
-DB_FILE = "comptes.db"
+DB_FILE = os.path.join(BASE_DIR, "comptes.db")
 ACTIVE_USERS = {}
 
 def init_db():
@@ -35,13 +37,18 @@ def init_db():
             alakazam INTEGER DEFAULT 0,
             dracaufeu INTEGER DEFAULT 0,
             metalosse INTEGER DEFAULT 0,
+            baies_stocks TEXT DEFAULT '{}',
             derniere_connexion TEXT
         )
     ''')
-    try:
-        c.execute("ALTER TABLE utilisateurs ADD COLUMN metalosse INTEGER DEFAULT 0")
-    except sqlite3.OperationalError:
-        pass
+    for col_def in [
+        "metalosse INTEGER DEFAULT 0",
+        "baies_stocks TEXT DEFAULT '{}'"
+    ]:
+        try:
+            c.execute(f"ALTER TABLE utilisateurs ADD COLUMN {col_def}")
+        except sqlite3.OperationalError:
+            pass
     conn.commit()
     conn.close()
 
@@ -62,43 +69,46 @@ def admin_required(f):
             return jsonify({"error": "Accès refusé"}), 401
         return f(*args, **kwargs)
     return decorated
+
 @app.route("/")
 def index():
-    return send_file("optimiseur.html")
+    return send_file(os.path.join(BASE_DIR, "optimiseur.html"))
 
 @app.route("/informations")
 def informations_page():
-    return send_file("informations.html")
+    return send_file(os.path.join(BASE_DIR, "informations.html"))
+
+@app.route("/index_bais")
+@app.route("/index_bais.html")
+def index_bais_page():
+    return send_file(os.path.join(BASE_DIR, "index_bais.html"))
+
+@app.route("/chemin.html")
+def chemin_page():
+    return send_file(os.path.join(BASE_DIR, "chemin.html"))
+
+@app.route("/stocks.html")
+def stocks_page():
+    return send_file(os.path.join(BASE_DIR, "stocks.html"))
+
+@app.route("/map.html")
+def map_page():
+    return send_file(os.path.join(BASE_DIR, "map.html"))
+
+@app.route("/api/baies/scripts")
+def lister_scripts_baies():
+    dossier_bais = os.path.join(BASE_DIR, "bais")
+    if not os.path.isdir(dossier_bais):
+        return jsonify([])
+    fichiers = sorted([f for f in os.listdir(dossier_bais) if f.endswith(".js")])
+    return jsonify(fichiers)
 
 @app.route("/arthus63.png")
 def avatar_turtux():
-    return send_file("/image/arthus63.png")
-
-@app.route("/api/skin/<profil>")
-def get_skin(profil):
-    base = "https://minotar.net"
-    url_profil = f"{base}/avatar/{profil}/100.png"
-    url_secours = f"{base}/avatar/Steve/100.png"
-
-    for url in [url_profil, url_secours]:
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=4) as resp:
-                if resp.status == 200:
-                    return Response(resp.read(), mimetype="image/png")
-        except Exception:
-            continue
-    return "", 404
-
-@app.route("/api/comptes", methods=["GET"])
-def lister_comptes():
-    conn = sqlite3.connect(DB_FILE)
-    c = conn.cursor()
-    c.execute("SELECT username FROM utilisateurs ORDER BY username ASC")
-    users = [row[0] for row in c.fetchall()]
-    conn.close()
-    return jsonify(users)
-
+    chemin_img = os.path.join(BASE_DIR, "image", "arthus63.png")
+    if os.path.isfile(chemin_img):
+        return send_file(chemin_img)
+    return send_file(os.path.join(BASE_DIR, "arthus63.png"))
 @app.route("/api/charger/<username>", methods=["GET"])
 def charger_compte(username):
     is_inspect = request.args.get("inspect") == "1"
@@ -114,7 +124,7 @@ def charger_compte(username):
             marquer_actif(username)
         succes_init = json.dumps([False] * 17)
         c.execute('''
-            INSERT INTO utilisateurs (username, succes, derniere_connexion) VALUES (?, ?, ?)
+            INSERT INTO utilisateurs (username, succes, baies_stocks, derniere_connexion) VALUES (?, ?, '{}', ?)
         ''', (username, succes_init, date_str))
         conn.commit()
         c.execute("SELECT * FROM utilisateurs WHERE LOWER(username) = LOWER(?)", (username,))
@@ -129,6 +139,7 @@ def charger_compte(username):
     conn.close()
     data = dict(row)
     data["succes"] = json.loads(data["succes"]) if data["succes"] else [False] * 17
+    data["baies_stocks"] = json.loads(data["baies_stocks"]) if data.get("baies_stocks") else {}
     return jsonify(data)
 
 @app.route("/api/sauvegarder", methods=["POST"])
@@ -139,7 +150,9 @@ def sauvegarder_compte():
         return jsonify({"error": "Nom invalide"}), 400
         
     date_str = time.strftime("%d/%m/%Y %H:%M:%S")
-    b = d.get("niveaux", [0]*9)
+    b = d.get("niveaux", [0]*10)
+    if len(b) < 10:
+        b = b + [0] * (10 - len(b))
     
     conn = sqlite3.connect(DB_FILE)
     conn.row_factory = sqlite3.Row
@@ -154,8 +167,8 @@ def sauvegarder_compte():
         INSERT INTO utilisateurs (
             username, argent, renaissance, expedition, succes,
             chenipan, pikachu, germignon, racaillou, magneton,
-            miaouss, mackogneur, alakazam, dracaufeu, derniere_connexion
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            miaouss, mackogneur, alakazam, dracaufeu, metalosse, derniere_connexion
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(username) DO UPDATE SET
             argent=excluded.argent,
             renaissance=excluded.renaissance,
@@ -170,18 +183,33 @@ def sauvegarder_compte():
             mackogneur=excluded.mackogneur,
             alakazam=excluded.alakazam,
             dracaufeu=excluded.dracaufeu,
+            metalosse=excluded.metalosse,
             derniere_connexion=excluded.derniere_connexion
     ''', (
         target_user, d["argent"], d["renaissance"], d["expedition"], json.dumps(d["succes"]),
-        b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8], date_str
+        b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8], b[9], date_str
     ))
+    conn.commit()
+    conn.close()
+    return jsonify({"status": "ok"})
+
+@app.route("/api/baies/sauvegarder", methods=["POST"])
+def sauvegarder_baies():
+    d = request.json
+    username = d.get("username", "").strip()
+    if not username:
+        return jsonify({"error": "Non connecté"}), 400
+    stocks_json = json.dumps(d.get("stocks", {}))
+    conn = sqlite3.connect(DB_FILE)
+    c = conn.cursor()
+    c.execute("UPDATE utilisateurs SET baies_stocks = ? WHERE LOWER(username) = LOWER(?)", (stocks_json, username))
     conn.commit()
     conn.close()
     return jsonify({"status": "ok"})
 
 @app.route("/admin")
 def admin_page():
-    return send_file("admin.html")
+    return send_file(os.path.join(BASE_DIR, "admin.html"))
 
 @app.route("/api/admin/login", methods=["POST"])
 def admin_login():
@@ -215,7 +243,8 @@ def admin_data():
     total_prestiges = sum(r["renaissance"] for r in rows)
     total_unites = sum(
         r["chenipan"] + r["pikachu"] + r["germignon"] + r["racaillou"] +
-        r["magneton"] + r["miaouss"] + r["mackogneur"] + r["alakazam"] + r["dracaufeu"]
+        r["magneton"] + r["miaouss"] + r["mackogneur"] + r["alakazam"] +
+        r["dracaufeu"] + (r.get("metalosse") or 0)
         for r in rows
     )
 
@@ -240,7 +269,9 @@ def admin_data():
 @admin_required
 def admin_update_user(username):
     d = request.json
-    b = d.get("niveaux", [0]*9)
+    b = d.get("niveaux", [0]*10)
+    if len(b) < 10:
+        b = b + [0] * (10 - len(b))
     conn = sqlite3.connect(DB_FILE)
     c = conn.cursor()
     c.execute('''
@@ -248,11 +279,11 @@ def admin_update_user(username):
             argent = ?, renaissance = ?, expedition = ?,
             chenipan = ?, pikachu = ?, germignon = ?,
             racaillou = ?, magneton = ?, miaouss = ?,
-            mackogneur = ?, alakazam = ?, dracaufeu = ?
+            mackogneur = ?, alakazam = ?, dracaufeu = ?, metalosse = ?
         WHERE username = ?
     ''', (
         float(d.get("argent", 0)), int(d.get("renaissance", 0)), float(d.get("expedition", 0)),
-        int(b[0]), int(b[1]), int(b[2]), int(b[3]), int(b[4]), int(b[5]), int(b[6]), int(b[7]), int(b[8]),
+        int(b[0]), int(b[1]), int(b[2]), int(b[3]), int(b[4]), int(b[5]), int(b[6]), int(b[7]), int(b[8]), int(b[9]),
         username
     ))
     conn.commit()
@@ -274,6 +305,13 @@ def admin_delete_user(username):
 @admin_required
 def admin_download_db():
     return send_file(DB_FILE, as_attachment=True, download_name="comptes.db")
+
+@app.route("/<path:filename>")
+def fichiers_statiques(filename):
+    chemin_fichier = os.path.join(BASE_DIR, filename)
+    if os.path.isfile(chemin_fichier) and not filename.endswith((".py", ".db")):
+        return send_file(chemin_fichier)
+    return "Fichier introuvable", 404
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))

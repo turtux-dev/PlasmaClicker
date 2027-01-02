@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>PlasmaCube — Baies (Fusion)</title>
+  <style>
+    :root {
+      --bg-main: #0c0b14;
+      --bg-sidebar: #110f1d;
+      --bg-card: #161426;
+      --border: #282442;
+      --accent: #7c3aed;
+      --highlight: #a855f7;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; display: flex; width: 100vw; height: 100vh; overflow: hidden; background-color: var(--bg-main); color: var(--text-main); user-select: none; }
+
+    .left-nav { width: 245px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; padding: 20px 14px; position: fixed; top: 0; bottom: 0; left: 0; z-index: 150; }
+    .brand-box { display: flex; align-items: center; gap: 10px; padding: 0 6px 16px 6px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .brand-logo { width: 32px; height: 32px; border-radius: 8px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; color: #fff; }
+    .brand-title { font-weight: 700; font-size: 16px; color: #fff; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+
+    .profile-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 18px; }
+    .user-badge { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: #fff; }
+    .save-status { font-size: 11px; color: #4ade80; display: block; margin-top: 4px; }
+
+    .nav-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #64748b; font-weight: 700; margin: 14px 8px 6px 8px; }
+    .nav-item { display: block; width: 100%; background: transparent; border: 1px solid transparent; color: var(--text-muted); padding: 9px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; text-decoration: none; margin-bottom: 3px; }
+    .nav-item:hover { background: #1c1930; color: #fff; }
+    .nav-item.active { background: #211d38; border-color: #362f5c; color: #fff; }
+
+    .admin-footer-btn { display: block; text-align: center; width: 100%; background: #1c1930; border: 1px solid var(--border); color: #cbd5e1; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .admin-footer-btn:hover { border-color: var(--accent); color: #fff; }
+    .mobile-toggle { display: none; background: #1c1930; border: 1px solid var(--border); color: #fff; padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    .barre-haut-gauche { position: fixed; top: 20px; left: 265px; display: flex; align-items: center; gap: 10px; z-index: 120; }
+    .btn-menu { width: 42px; height: 42px; background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; cursor: pointer; }
+    .btn-menu span { display: block; width: 18px; height: 2px; background-color: #f4f4f5; border-radius: 2px; }
+    .btn-outil { height: 42px; padding: 0 18px; background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; color: #f4f4f5; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+    .btn-menu:hover, .btn-outil:hover, .btn-outil.actif { border-color: var(--accent); background-color: #211d38; color: #ffffff; }
+
+    .menu-gauche { position: fixed; top: 0; left: 245px; width: 250px; height: 100vh; background-color: var(--bg-sidebar); border-right: 1px solid var(--border); padding: 80px 14px 20px 14px; display: flex; flex-direction: column; gap: 6px; transform: translateX(-100%); transition: transform 0.25s ease; z-index: 110; overflow-y: auto; pointer-events: none; }
+    .menu-gauche.ouvert { transform: translateX(0); pointer-events: auto; box-shadow: 8px 0 25px rgba(0, 0, 0, 0.7); }
+    .menu-titre { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #71717a; margin-bottom: 6px; padding-left: 6px; font-weight: 700; }
+    .menu-controles { display: flex; gap: 6px; margin-bottom: 8px; }
+    .champ-recherche-menu { flex: 1; min-width: 0; height: 34px; padding: 0 10px; background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; color: #f4f4f5; font-size: 13px; outline: none; }
+    .champ-recherche-menu:focus { border-color: var(--accent); }
+    .btn-tri-carre { width: 34px; height: 34px; flex-shrink: 0; background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; color: #a1a1aa; font-size: 11px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .btn-tri-carre.actif { background-color: #211d38; border-color: var(--accent); color: #fff; }
+    .menu-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: transparent; border: 1px solid transparent; color: #e4e4e7; font-size: 13px; cursor: pointer; text-align: left; }
+    .menu-item:hover { background-color: var(--bg-card); }
+    .menu-item.page-active { background-color: #211d38; border-color: var(--accent); color: #fff; font-weight: 600; }
+    .menu-item img { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
+
+    .zone-principale { margin-left: 245px; width: calc(100vw - 245px); height: 100vh; position: relative; background: radial-gradient(circle at center, #141224 0%, #0c0b14 100%); overflow: hidden; }
+    #liaisons-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    #liaisons-svg path { fill: none; stroke: #52525b; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+    .rond { position: absolute; border-radius: 50%; background-color: var(--bg-card); border: 2px solid var(--border); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; padding: 8px; cursor: grab; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); z-index: 2; }
+    .rond:active { cursor: grabbing; }
+    .rond img { width: 42px; height: 42px; object-fit: contain; image-rendering: pixelated; pointer-events: none; }
+    .rond span { font-size: 12px; font-weight: 600; color: #e4e4e7; text-align: center; line-height: 1.1; pointer-events: none; }
+    .rond:hover, .rond.actif { border-color: var(--highlight); background-color: #241b42; box-shadow: 0 0 22px rgba(168, 85, 247, 0.4); }
+
+    .panneau-droit { width: 340px; height: 100vh; background-color: var(--bg-sidebar); border-left: 1px solid var(--border); padding: 26px; display: none; flex-direction: column; z-index: 50; user-select: text; }
+    .panneau-droit.ouvert { display: flex; }
+    .btn-fermer { align-self: flex-end; background: none; border: none; font-size: 18px; cursor: pointer; color: #a1a1aa; }
+    .btn-fermer:hover { color: #ffffff; }
+    #titre-info { margin: 12px 0; color: #ffffff; font-size: 20px; }
+    .corps-info { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-top: 8px; }
+    #texte-info { flex: 1; color: #a1a1aa; font-size: 13px; line-height: 1.7; white-space: pre-line; }
+    #image-arbre-info { width: 120px; height: 160px; object-fit: contain; image-rendering: pixelated; display: none; }
+
+    @media (max-width: 1050px) {
+      body { flex-direction: column; }
+      .left-nav { position: sticky; top: 0; width: 100%; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px 18px; border-right: none; border-bottom: 1px solid var(--border); gap: 10px; }
+      .left-nav > div:first-child { display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 10px; }
+      .brand-box { border-bottom: none; padding: 0; margin: 0; }
+      .profile-card { margin: 0; padding: 6px 10px; display: flex; align-items: center; gap: 10px; }
+      .save-status { margin-top: 0; }
+      .mobile-toggle { display: inline-block; }
+      .nav-collapsible { display: none; width: 100%; padding-top: 10px; border-top: 1px solid var(--border); margin-top: 6px; }
+      .nav-collapsible.open { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .nav-label { display: none; }
+      .nav-item { width: auto; margin: 0; padding: 7px 12px; }
+      .left-nav > div:last-child { display: none; }
+      .left-nav.open > div:last-child { display: block; width: 100%; margin-top: 6px; }
+      .zone-principale { margin-left: 0; width: 100vw; height: calc(100vh - 68px); }
+      .barre-haut-gauche { left: 20px; top: 82px; }
+      .menu-gauche { left: 0; padding-top: 140px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="left-nav" id="left-nav">
+    <div>
+      <div class="brand-box">
+        <div class="brand-logo">PC</div>
+        <div>
+          <div class="brand-title">PlasmaCube</div>
+          <div class="brand-sub">Outils Clicker</div>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="profile-card">
+          <div class="user-badge" id="current-user-badge">Non connecté</div>
+          <span class="save-status" id="db-status">● Profil sauvegardé</span>
+        </div>
+        <button class="mobile-toggle" onclick="toggleMenu()">☰ Menu</button>
+      </div>
+
+      <div class="nav-collapsible" id="nav-collapsible">
+        <div class="nav-label">Navigation</div>
+        <a href="/" class="nav-item">Optimiseur</a>
+        <a href="/index_bais" class="nav-item active">Baies</a>
+        <a href="/informations" class="nav-item">Informations</a>
+
+        <div class="nav-label">Compte</div>
+        <button class="nav-item" onclick="changerCompte()">Changer de pseudo</button>
+      </div>
+    </div>
+
+    <div>
+      <a href="/admin" class="admin-footer-btn">Administration</a>
+    </div>
+  </aside>
+
+  <div class="barre-haut-gauche">
+    <button type="button" class="btn-menu" id="btn-menu" title="Ouvrir le menu des baies"><span></span><span></span><span></span></button>
+    <a href="/index_bais" class="btn-outil">Fusion</a>
+    <a href="/chemin.html" class="btn-outil">Chemin</a>
+    <a href="/stocks.html" class="btn-outil">Mes stocks</a>
+    <a href="/map.html" class="btn-outil">Map</a>
+  </div>
+
+  <nav class="menu-gauche" id="menu-gauche">
+    <div class="menu-titre">Baies disponibles</div>
+    <div class="menu-controles">
+      <input type="text" id="recherche-baie" class="champ-recherche-menu" placeholder="Rechercher...">
+      <button type="button" id="btn-tri-menu" class="btn-tri-carre" title="Trier par ordre alphabétique (A-Z)">A-Z</button>
+    </div>
+    <div id="liste-pages" style="display:flex; flex-direction:column; gap:6px;"></div>
+  </nav>
+
+  <main class="zone-principale" id="espace">
+    <svg id="liaisons-svg"></svg>
+  </main>
+
+  <aside class="panneau-droit" id="panneau">
+    <button type="button" class="btn-fermer" id="btn-fermer">✕</button>
+    <h2 id="titre-info">Titre</h2>
+    <div class="corps-info">
+      <p id="texte-info">Contenu...</p>
+      <div class="conteneur-arbre-info">
+        <img id="image-arbre-info" src="" alt="Arbre de la baie">
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    window.MES_BAIES = [];
+    function toggleMenu() {
+      document.getElementById("nav-collapsible").classList.toggle("open");
+      document.getElementById("left-nav").classList.toggle("open");
+    }
+    function changerCompte() {
+      localStorage.removeItem("dernierPseudoMinecraft");
+      window.location.href = "/";
+    }
+    const pseudo = localStorage.getItem("dernierPseudoMinecraft");
+    if (pseudo) {
+      const badge = document.getElementById("current-user-badge");
+      badge.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = "https://minotar.net" + "/avatar/" + encodeURIComponent(pseudo) + "/100.png";
+      img.style.width = "22px"; img.style.height = "22px"; img.style.borderRadius = "4px";
+      badge.appendChild(img);
+      badge.appendChild(document.createTextNode(" " + pseudo));
+    } else {
+      document.getElementById("db-status").textContent = "● Aucun compte actif";
+      document.getElementById("db-status").style.color = "#94a3b8";
+    }
+  </script>
+  <script src="bais/oran.js"></script>
+  <script src="bais/lum.js"></script>
+  <script src="bais/cheri.js"></script>
+  <script src="bais/chesto.js"></script>
+  <script src="bais/sitrus.js"></script>
+  <script src="bais/mago.js"></script>
+  <script src="bais/nanab.js"></script>
+  <script src="bais/leppa.js"></script>
+  <script src="bais/figy.js"></script>
+  <script src="bais/bluk.js"></script>
+  <script src="bais/razz.js"></script>
+  <script src="bais/pecha.js"></script>
+  <script src="bais/aspear.js"></script>
+  <script src="bais/rawst.js"></script>
+  <script src="bais/hopo.js"></script>
+  <script src="bais/enigma.js"></script>
+  <script src="bais/occa.js"></script>
+  <script src="bais/passho.js"></script>
+  <script src="bais/wacam.js"></script>
+  <script src="bais/moranga.js"></script>
+  <script src="bais/persim.js"></script>
+  <script src="bais/wepear.js"></script>
+  <script src="bais/pinap.js"></script>
+  <script src="bais/aguav.js"></script>
+  <script src="bais/rabuta.js"></script>
+  <script src="bais/babiri.js"></script>
+  <script src="bais/durin.js"></script>
+  <script src="bais/shuca.js"></script>
+  <script src="bais/hondrew.js"></script>
+  <script src="fusion.js"></script>
+</body>
+</html>
