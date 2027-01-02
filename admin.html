@@ -290,6 +290,12 @@
       chargerDonneesAdmin();
     }
 
+    function escapeHtml(valeur) {
+      return String(valeur).replace(/[&<>"']/g, function(c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
     function filtrerTableau() {
       const filtre = document.getElementById("search-user").value.toLowerCase();
       const tbody = document.getElementById("db-table-body");
@@ -303,30 +309,38 @@
         const statutTxt = u.est_en_ligne ? "En ligne" : "Hors ligne";
         const skinUrl = "https://minotar.net" + "/avatar/" + encodeURIComponent(u.username) + "/100.png";
         const inspectUrl = "/?inspect=" + encodeURIComponent(u.username);
+        const pseudoAffiche = escapeHtml(u.username);
 
         tr.innerHTML =
           '<td><span class="status-dot ' + dotClass + '"></span>' + statutTxt + '</td>' +
-          '<td><img src="' + skinUrl + '" style="width:20px; height:20px; border-radius:3px; vertical-align:middle; margin-right:8px;"><strong style="color:#fff;">' + u.username + '</strong></td>' +
+          '<td><img src="' + escapeHtml(skinUrl) + '" style="width:20px; height:20px; border-radius:3px; vertical-align:middle; margin-right:8px;"><strong style="color:#fff;">' + pseudoAffiche + '</strong></td>' +
           '<td style="display:flex; gap:6px;">' +
-            '<a href="' + inspectUrl + '" target="_blank" class="btn-action btn-view" title="Voir sa partie">Voir</a>' +
-            '<button class="btn-action btn-edit" onclick="ouvrirModale(\'' + u.username + '\')">Modifier</button>' +
-            '<button class="btn-action btn-del-small" onclick="supprimerCompte(\'' + u.username + '\')">Supprimer</button>' +
+            '<a href="' + escapeHtml(inspectUrl) + '" target="_blank" class="btn-action btn-view" title="Voir sa partie">Voir</a>' +
+            '<button class="btn-action btn-edit btn-modifier-user">Modifier</button>' +
+            '<button class="btn-action btn-del-small btn-supprimer-user">Supprimer</button>' +
           '</td>' +
-          '<td style="color:#facc15; font-weight:600;">' + formaterNombre(u.argent) + '</td>' +
-          '<td>' + u.renaissance + '</td>' +
-          '<td>' + u.expedition + ' %</td>' +
-          '<td>' + u.nb_succes + ' / 17</td>' +
-          '<td>' + u.chenipan + '</td>' +
-          '<td>' + u.pikachu + '</td>' +
-          '<td>' + u.germignon + '</td>' +
-          '<td>' + u.racaillou + '</td>' +
-          '<td>' + u.magneton + '</td>' +
-          '<td>' + u.miaouss + '</td>' +
-          '<td>' + u.mackogneur + '</td>' +
-          '<td>' + u.alakazam + '</td>' +
-          '<td>' + u.dracaufeu + '</td>' +
-          '<td>' + (u.metalosse || 0) + '</td>' +
-          '<td style="font-size:12px; color:#94a3b8;">' + (u.derniere_connexion || "-") + '</td>';
+          '<td style="color:#facc15; font-weight:600;">' + escapeHtml(formaterNombre(u.argent)) + '</td>' +
+          '<td>' + escapeHtml(u.renaissance) + '</td>' +
+          '<td>' + escapeHtml(u.expedition) + ' %</td>' +
+          '<td>' + escapeHtml(u.nb_succes) + ' / 17</td>' +
+          '<td>' + escapeHtml(u.chenipan) + '</td>' +
+          '<td>' + escapeHtml(u.pikachu) + '</td>' +
+          '<td>' + escapeHtml(u.germignon) + '</td>' +
+          '<td>' + escapeHtml(u.racaillou) + '</td>' +
+          '<td>' + escapeHtml(u.magneton) + '</td>' +
+          '<td>' + escapeHtml(u.miaouss) + '</td>' +
+          '<td>' + escapeHtml(u.mackogneur) + '</td>' +
+          '<td>' + escapeHtml(u.alakazam) + '</td>' +
+          '<td>' + escapeHtml(u.dracaufeu) + '</td>' +
+          '<td>' + escapeHtml(u.metalosse || 0) + '</td>' +
+          '<td style="font-size:12px; color:#94a3b8;">' + escapeHtml(u.derniere_connexion || "-") + '</td>';
+
+        tr.querySelector(".btn-modifier-user").addEventListener("click", function() {
+          ouvrirModale(u.username);
+        });
+        tr.querySelector(".btn-supprimer-user").addEventListener("click", function() {
+          supprimerCompte(u.username);
+        });
 
         tbody.appendChild(tr);
       });

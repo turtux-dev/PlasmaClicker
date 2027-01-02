@@ -1,2 +1,5 @@
 comptes.db
+comptes.db-*
 __pycache__/
+config.py
+.env

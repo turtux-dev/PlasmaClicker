@@ -9,28 +9,59 @@ function chargerStocks() {
   }
 }
 
-async function sauvegarderStocks(stocks) {
+let stocksEnAttente = null;
+let sauvegardeEnCours = false;
+let timerSauvegarde = null;
+
+function afficherStatutSauvegarde(texte, couleur) {
+  const statusEl = document.getElementById("db-status");
+  if (statusEl) {
+    statusEl.textContent = texte;
+    statusEl.style.color = couleur;
+  }
+}
+
+function sauvegarderStocks(stocks) {
   localStorage.setItem(CLE_STOCKS, JSON.stringify(stocks));
   const pseudo = localStorage.getItem("dernierPseudoMinecraft");
   if (!pseudo) return;
 
-  const statusEl = document.getElementById("db-status");
-  if (statusEl) {
-    statusEl.textContent = "● Sauvegarde...";
-    statusEl.style.color = "#facc15";
+  stocksEnAttente = stocks;
+  afficherStatutSauvegarde("● Sauvegarde...", "#facc15");
+  clearTimeout(timerSauvegarde);
+  timerSauvegarde = setTimeout(envoyerStocksEnAttente, 300);
+}
+
+async function envoyerStocksEnAttente() {
+  if (sauvegardeEnCours || !stocksEnAttente) return;
+  const pseudo = localStorage.getItem("dernierPseudoMinecraft");
+  if (!pseudo) {
+    stocksEnAttente = null;
+    return;
   }
 
+  const stocks = stocksEnAttente;
+  stocksEnAttente = null;
+  sauvegardeEnCours = true;
+
   try {
-    await fetch("/api/baies/sauvegarder", {
+    const res = await fetch("/api/baies/sauvegarder", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username: pseudo, stocks: stocks })
     });
-    if (statusEl) {
-      statusEl.textContent = "● Stocks sauvegardés";
-      statusEl.style.color = "#4ade80";
+    if (!res.ok) throw new Error("Erreur serveur " + res.status);
+    if (!stocksEnAttente) afficherStatutSauvegarde("● Stocks sauvegardés", "#4ade80");
+  } catch (e) {
+    if (!stocksEnAttente) stocksEnAttente = stocks;
+    afficherStatutSauvegarde("● Erreur de sauvegarde", "#f87171");
+  } finally {
+    sauvegardeEnCours = false;
+    if (stocksEnAttente) {
+      clearTimeout(timerSauvegarde);
+      timerSauvegarde = setTimeout(envoyerStocksEnAttente, 100);
     }
-  } catch (e) {}
+  }
 }
 
 async function synchroniserDepuisDB() {
