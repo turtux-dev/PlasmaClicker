@@ -719,43 +719,49 @@
     const urlParams = new URLSearchParams(window.location.search);
     const inspectUser = urlParams.get("inspect");
 
-    if (inspectUser) {
+    async function chargerInspection(pseudoCible) {
+      document.getElementById("login-overlay").style.display = "none";
       sauvegarderDB = async function() {
         const statusEl = document.getElementById("db-status");
         statusEl.textContent = "● Mode Inspection (Admin)";
         statusEl.style.color = "#38bdf8";
       };
-      connecter = async function() {
-        const res = await fetch("/api/charger/" + encodeURIComponent(inspectUser) + "?inspect=1");
-        if (!res.ok) return;
-        const data = await res.json();
-        etat.username = data.username;
-        etat.argent = data.argent || 0;
-        etat.renaissance = data.renaissance || 0;
-        etat.expedition = data.expedition || 0;
-        etat.succesCoches = data.succes || new Array(LISTE_SUCCES.length).fill(false);
-        const cols = ["chenipan", "pikachu", "germignon", "racaillou", "magneton", "miaouss", "mackogneur", "alakazam", "dracaufeu", "metalosse"];
-        for (let i = 0; i < cols.length; i++) etat.batiments[i].niveau = data[cols[i]] || 0;
 
-        const badge = document.getElementById("current-user-badge");
-        badge.innerHTML = "";
-        const img = document.createElement("img");
-        img.src = getSkinUrl(etat.username);
-        img.style.width = "22px";
-        img.style.height = "22px";
-        img.style.borderRadius = "4px";
-        badge.appendChild(img);
-        badge.appendChild(document.createTextNode(" " + etat.username));z
+      const res = await fetch("/api/charger/" + encodeURIComponent(pseudoCible) + "?inspect=1");
+      if (!res.ok) return;
+      const data = await res.json();
 
-        document.getElementById("db-status").textContent = "● Mode Inspection (Admin)";
-        document.getElementById("db-status").style.color = "#38bdf8";
-        document.getElementById("argent-input").value = etat.argent;
-        document.getElementById("renaissance-input").value = etat.renaissance;
-        document.getElementById("expedition-input").value = etat.expedition;
-        document.getElementById("login-overlay").style.display = "none";
-        afficher(false);
-      };
-      connecter();
+      etat.username = data.username;
+      etat.argent = data.argent || 0;
+      etat.renaissance = data.renaissance || 0;
+      etat.expedition = data.expedition || 0;
+      etat.succesCoches = data.succes || new Array(LISTE_SUCCES.length).fill(false);
+
+      const cols = ["chenipan", "pikachu", "germignon", "racaillou", "magneton", "miaouss", "mackogneur", "alakazam", "dracaufeu", "metalosse"];
+      for (let i = 0; i < cols.length; i++) {
+        etat.batiments[i].niveau = data[cols[i]] || 0;
+      }
+
+      const badge = document.getElementById("current-user-badge");
+      badge.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = getSkinUrl(etat.username);
+      img.style.width = "22px";
+      img.style.height = "22px";
+      img.style.borderRadius = "4px";
+      badge.appendChild(img);
+      badge.appendChild(document.createTextNode(" " + etat.username));
+
+      document.getElementById("db-status").textContent = "● Mode Inspection (Admin)";
+      document.getElementById("db-status").style.color = "#38bdf8";
+      document.getElementById("argent-input").value = etat.argent;
+      document.getElementById("renaissance-input").value = etat.renaissance;
+      document.getElementById("expedition-input").value = etat.expedition;
+      afficher(false);
+    }
+
+    if (inspectUser) {
+      chargerInspection(inspectUser);
     } else {
       const pseudoSauvegarde = localStorage.getItem("dernierPseudoMinecraft");
       if (pseudoSauvegarde) {
@@ -764,7 +770,7 @@
       } else {
         chargerListeComptes();
       }
-    }
+    }    
   </script>
 </body>
 </html>
