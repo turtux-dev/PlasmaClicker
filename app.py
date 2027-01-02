@@ -34,9 +34,14 @@ def init_db():
             mackogneur INTEGER DEFAULT 0,
             alakazam INTEGER DEFAULT 0,
             dracaufeu INTEGER DEFAULT 0,
+            metalosse INTEGER DEFAULT 0,
             derniere_connexion TEXT
         )
     ''')
+    try:
+        c.execute("ALTER TABLE utilisateurs ADD COLUMN metalosse INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
     conn.commit()
     conn.close()
 

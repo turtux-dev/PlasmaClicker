@@ -295,7 +295,8 @@
       { nom: "Banque de Miaouss", icon: "🪙", basePrix: 1400000, prod: 1000, arrondi: 10000, niveau: 0 },
       { nom: "Chantier Mackogneur", icon: "💪", basePrix: 20000000, prod: 8000, arrondi: 100000, niveau: 0 },
       { nom: "Labo d'Alakazam", icon: "🔮", basePrix: 330000000, prod: 44000, arrondi: 1000000, niveau: 0 },
-      { nom: "Forge de Dracaufeu", icon: "🔥", basePrix: 5100000000, prod: 260000, arrondi: 10000000, niveau: 0 }
+      { nom: "Forge de Dracaufeu", icon: "🔥", basePrix: 5100000000, prod: 260000, arrondi: 10000000, niveau: 0 },
+      { nom: "Calcul Métalosse", icon: "🤖", basePrix: 75000000000, prod: 1600000, arrondi: 100000000, niveau: 0 }
     ];
 
     const LISTE_SUCCES = [
@@ -386,7 +387,7 @@
         etat.expedition = data.expedition || 0;
         etat.succesCoches = data.succes || new Array(LISTE_SUCCES.length).fill(false);
 
-        const cols = ["chenipan", "pikachu", "germignon", "racaillou", "magneton", "miaouss", "mackogneur", "alakazam", "dracaufeu"];
+        const cols = ["chenipan", "pikachu", "germignon", "racaillou", "magneton", "miaouss", "mackogneur", "alakazam", "dracaufeu", "metalosse"];
         for (let i = 0; i < cols.length; i++) {
           etat.batiments[i].niveau = data[cols[i]] || 0;
         }
@@ -733,7 +734,7 @@
         etat.renaissance = data.renaissance || 0;
         etat.expedition = data.expedition || 0;
         etat.succesCoches = data.succes || new Array(LISTE_SUCCES.length).fill(false);
-        const cols = ["chenipan", "pikachu", "germignon", "racaillou", "magneton", "miaouss", "mackogneur", "alakazam", "dracaufeu"];
+        const cols = ["chenipan", "pikachu", "germignon", "racaillou", "magneton", "miaouss", "mackogneur", "alakazam", "dracaufeu", "metalosse"];
         for (let i = 0; i < cols.length; i++) etat.batiments[i].niveau = data[cols[i]] || 0;
 
         const badge = document.getElementById("current-user-badge");
@@ -744,7 +745,7 @@
         img.style.height = "22px";
         img.style.borderRadius = "4px";
         badge.appendChild(img);
-        badge.appendChild(document.createTextNode(" " + etat.username));
+        badge.appendChild(document.createTextNode(" " + etat.username));z
 
         document.getElementById("db-status").textContent = "● Mode Inspection (Admin)";
         document.getElementById("db-status").style.color = "#38bdf8";

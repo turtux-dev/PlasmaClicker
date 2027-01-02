@@ -94,6 +94,7 @@
         <div class="field-group"><label>Chantier Mackogneur</label><input type="number" id="ed-b6"></div>
         <div class="field-group"><label>Labo Alakazam</label><input type="number" id="ed-b7"></div>
         <div class="field-group"><label>Forge Dracaufeu</label><input type="number" id="ed-b8"></div>
+        <div class="field-group"><label>Calcul Métalosse</label><input type="number" id="ed-b9"></div>
       </div>
       <div class="modal-actions">
         <button class="tab-btn" onclick="fermerModale()">Annuler</button>
@@ -163,6 +164,7 @@
                 <th>Mackogneur</th>
                 <th>Alakazam</th>
                 <th>Dracaufeu</th>
+                <th>Métalosse</th>
                 <th>Dernière activité</th>
               </tr>
             </thead>
@@ -260,7 +262,7 @@
       document.getElementById("ed-argent").value = u.argent;
       document.getElementById("ed-renaissance").value = u.renaissance;
       document.getElementById("ed-expedition").value = u.expedition;
-      const cols = ["chenipan", "pikachu", "germignon", "racaillou", "magneton", "miaouss", "mackogneur", "alakazam", "dracaufeu"];
+      const cols = ["chenipan", "pikachu", "germignon", "racaillou", "magneton", "miaouss", "mackogneur", "alakazam", "dracaufeu", "metalosse"];
       cols.forEach(function(c, idx) { document.getElementById("ed-b" + idx).value = u[c] || 0; });
       document.getElementById("edit-modal").style.display = "flex";
     }
@@ -272,7 +274,7 @@
     async function enregistrerModifDB() {
       if (!userEnEdition) return;
       const niveaux = [];
-      for (let i = 0; i < 9; i++) niveaux.push(parseInt(document.getElementById("ed-b" + i).value) || 0);
+      for (let i = 0; i < 10; i++) niveaux.push(parseInt(document.getElementById("ed-b" + i).value) || 0);
 
       await fetch("/api/admin/update/" + encodeURIComponent(userEnEdition), {
         method: "POST",
@@ -302,7 +304,7 @@
         const skinUrl = "https://minotar.net" + "/avatar/" + encodeURIComponent(u.username) + "/100.png";
         const inspectUrl = "/?inspect=" + encodeURIComponent(u.username);
 
-                tr.innerHTML =
+        tr.innerHTML =
           '<td><span class="status-dot ' + dotClass + '"></span>' + statutTxt + '</td>' +
           '<td><img src="' + skinUrl + '" style="width:20px; height:20px; border-radius:3px; vertical-align:middle; margin-right:8px;"><strong style="color:#fff;">' + u.username + '</strong></td>' +
           '<td style="display:flex; gap:6px;">' +
@@ -323,6 +325,7 @@
           '<td>' + u.mackogneur + '</td>' +
           '<td>' + u.alakazam + '</td>' +
           '<td>' + u.dracaufeu + '</td>' +
+          '<td>' + (u.metalosse || 0) + '</td>' +
           '<td style="font-size:12px; color:#94a3b8;">' + (u.derniere_connexion || "-") + '</td>';
 
         tbody.appendChild(tr);
